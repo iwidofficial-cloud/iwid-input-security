@@ -3,4 +3,4 @@ include package.json package-lock.json requirements.txt requirements-dev.txt
 include .github/workflows/verify.yml
 include demo.py pc.html phone.html style.css
 include keyguard.mjs pc.mjs phone.mjs
-include test_keyguard.py test_demo.py test_client.mjs test_browser.mjs
+include test_keyguard.py test_demo.py test_client.mjs test_browser.mjs verify_races.py

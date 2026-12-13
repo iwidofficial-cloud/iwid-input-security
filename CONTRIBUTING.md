@@ -23,6 +23,7 @@ npm run build
 npm test
 python -m coverage run --branch --source=iwid_keyguard,iwid_protocol,demo -m pytest -q
 python -m coverage report -m
+python verify_races.py
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy --strict iwid_keyguard.py iwid_protocol.py iwid_cli.py demo.py

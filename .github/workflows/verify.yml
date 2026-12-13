@@ -41,6 +41,7 @@ jobs:
       - run: python -m mypy --strict iwid_keyguard.py iwid_protocol.py iwid_cli.py demo.py
       - run: python -m coverage run --branch --source=iwid_keyguard,iwid_protocol -m pytest -q
       - run: python -m coverage report -m
+      - run: python verify_races.py
       - run: node node_modules/playwright-core/cli.js install chromium --only-shell
       - run: npm run test:browser
       - run: python -m build --outdir packages
