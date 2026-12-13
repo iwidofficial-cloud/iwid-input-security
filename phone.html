@@ -5,7 +5,7 @@
 <title>IWID KeyGuard · 모의 휴대폰</title>
 <link rel="stylesheet" href="/style.css">
 <body class="mobile">
-<header><b>등록 휴대폰</b><span class="tag">모의 기기</span></header>
+<header><b id="deviceName">등록 휴대폰</b><span class="tag">모의 기기</span></header>
 <div class="line"><span class="counter" id="clock"></span><small>저장된 거래처 1곳</small></div>
 <section id="input" hidden>
  <h2>가람부품</h2>
@@ -16,7 +16,7 @@
  <button type="button" id="check" class="primary">요청과 대조</button>
 </section>
 <section id="review" hidden>
- <h2>한 건만 승인합니다</h2>
+ <h2 id="reviewTitle">한 건만 승인합니다</h2>
  <div id="details"></div>
  <button class="primary" id="yes" type="button">확인 후 서명</button>
  <button id="no" type="button">취소</button>

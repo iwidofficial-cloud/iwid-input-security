@@ -21,12 +21,13 @@ python -m pip install -r requirements-dev.txt
 npm ci --ignore-scripts
 npm run build
 npm test
-python -m coverage run --branch --source=iwid_keyguard,iwid_protocol,demo -m pytest -q
+python verify_privacy.py
+python -m coverage run --branch --source=iwid_keyguard,iwid_protocol,iwid_private,iwid_sealed,demo -m pytest -q
 python -m coverage report -m
 python verify_races.py
 python -m ruff check .
 python -m ruff format --check .
-python -m mypy --strict iwid_keyguard.py iwid_protocol.py iwid_cli.py demo.py
+python -m mypy --strict iwid_keyguard.py iwid_protocol.py iwid_cli.py demo.py iwid_private.py iwid_sealed.py verify_races.py verify_privacy.py
 node node_modules/playwright-core/cli.js install chromium --only-shell
 npm run test:browser
 python -m pip_audit --require-hashes -r requirements.txt
@@ -36,10 +37,14 @@ python -m build --outdir packages
 
 `KG_REQUIRE_WEB=1`을 지정하면 Node.js 연동 시험의 필수 파일이 누락됐을 때 실패합니다. 브라우저 테스트는 자체 루프백 서버를 열고 창 없는 Chromium 테스트 엔진에서 모의 화면을 검사합니다. GitHub용 자동 검증 설정은 [verify.yml](.github/workflows/verify.yml)에 있습니다.
 
+## Windows 알림 빌드
+
+Windows 10·11, .NET Framework 4.8과 .NET SDK 8 이상의 Roslyn 컴파일러를 사용합니다. PowerShell에서 `.\windows\build.ps1`을 실행하면 `packages`에 서명되지 않은 단독 실행 파일을 만들고 창 없이 `--self-test`를 수행합니다. 등록 해제는 네이티브 콜백 바깥에서 처리합니다. [Microsoft 장치 등록 지침](https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/nf-cfgmgr32-cm_register_notification)과 [등록 해제 지침](https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/nf-cfgmgr32-cm_unregister_notification)을 참조하세요.
+
 ## 변경을 제안할 때
 
 - 해결하려는 사용 사례와 신뢰할 수 있는 데이터 출처를 짧게 설명하세요. 실제 고객 정보와 비밀키를 포함하지 마세요.
-- 규격에 영향을 주는 변경에는 [연동 규격](PROTOCOL.md)과 두 구현을 함께 갱신하고 상호운용 및 거절 사례를 추가하세요. 기존 규격에서 검사 항목을 조용히 생략하면 안 됩니다.
+- 규격에 영향을 주는 변경에는 [연동 규격](KG2.md)과 두 구현을 함께 갱신하고 상호운용 및 거절 사례를 추가하세요. 기존 규격에서 검사 항목을 조용히 생략하면 안 됩니다.
 - Windows 장치 모니터는 연결과 해제 신호만 취급합니다. 키 입력 내용, 장치 일련번호, 백그라운드 전송을 추가하지 마세요.
 - 런타임 버전을 바꿀 때는 공개 릴리스 파일의 해시와 의존성 트리를 검토하고 설치·빌드·테스트를 다시 실행하세요. Node.js는 잠금 파일도 커밋합니다. Python 개발 도구의 직접 버전만 고정했으며 개발용 전이 의존성은 달라질 수 있습니다.
 - 성능을 논할 때는 Python·SQLite 버전, 저장 방식, 표본 수와 지연시간 분포를 제시하세요. 저장 강도가 다른 결과는 구분합니다.

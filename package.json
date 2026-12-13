@@ -2,7 +2,7 @@
   "name": "iwid-keyguard",
   "private": true,
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "IWID KeyGuard · paired approval web client and offline fixtures",
   "engines": {
     "node": ">=22"

@@ -1,4 +1,4 @@
-import {generateDevice,approve} from './keyguard.mjs';
+import {generateDevice,generatePrivateDevice,approvePrivate,reviewPrivate,approve} from './keyguard.mjs';
 import {createInterface} from 'node:readline';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -30,6 +30,20 @@ if(process.argv[2]==='bridge'){
     console.log(JSON.stringify({reply}));
   }
 }else{
+  test('KG2 refuses extraction of both private keys and stops on older envelopes',async()=>{
+    const dev=await generatePrivateDevice();
+    for(const key of [dev.privateKey,dev.inbox.privateKey]){
+      assert.equal(key.extractable,false);
+      await assert.rejects(crypto.subtle.exportKey('jwk',key));
+    }
+    const opts={device:dev,packet:'KG1.A.B',trust:{service:'demo',issuer:'x',receiver:'y'},
+      binding:{user:'a',session:'b',operation:'c',field:'d'},
+      expected:{source:'AAA',bank:'B',account:'CCC',name:'D',amount:'1',fee:'0'}};
+    let calls=0;
+    await assert.rejects(approvePrivate({...opts,readField:()=>{calls++;}}));
+    await assert.rejects(reviewPrivate({...opts,readField:()=>{calls++;}}));
+    assert.equal(calls,0);
+  });
   test('device keys stay non-extractable',async()=>{
     const a=await generateDevice(),b=await generateDevice();
     assert.notEqual(a.device,b.device);

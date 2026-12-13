@@ -20,7 +20,7 @@ try {
     const page=await context.newPage();
     page.setDefaultTimeout(7000);
     const errors=[];
-    let sent=0;
+    let sent=0, dropLookup=false,lookups=0;
     page.on('pageerror',e=>errors.push(e.name));
     await context.route('**/*',async route=>{
       const req=route.request();
@@ -30,10 +30,16 @@ try {
       }
       if (req.method()==='POST') {
         const body=req.postDataJSON();
+        if(body.reconcile){
+          lookups++;
+          if(dropLookup)return route.abort();
+        }
         if (body.reply) {
           sent++;
-          assert.deepEqual(Object.keys(body).sort(),['reply','run']);
-          assert.equal(body.reply.split('.').length,5);
+          assert.deepEqual(Object.keys(body).sort(),body.review?['reply','review','run']:['reply','run']);
+          if(body.review)assert.equal(body.review.length,134);
+          assert.equal(body.reply.length,285);
+          assert.equal(body.reply.split('.')[0],'KR2');
           assert.equal(body.reply.includes('IWID-DEMO-FIELD'),false);
         }
       }
@@ -54,11 +60,14 @@ try {
       ['amount','거래 불일치 · 서명 중단'], ['revoked','기기 등록 해제 · 거절'],
       ['repeat','첫 제출만 승인 · 중복 거절'], ['normal','사용자 취소'],
       ['keypad','암호화 입력 확인 · 승인 완료'], ['keypad','시험 문구 불일치 · 거절'],
-      ['keypad','사용자 취소']
+      ['keypad','사용자 취소'], ['recover','재제출 없이 승인 확인'], ['recover','결과 미확인 · 재제출 중단'],
+      ['dual','두 기기 확인 · 한 건 승인'], ['dual','사용자 취소'], ['dual','거래 불일치 · 서명 중단']
     ]){
+      dropLookup=outcome.includes('결과 미확인');
+      const previousLookups=lookups;
       if(await page.locator('#scenario').inputValue()!==mode)
         await page.getByRole('combobox').selectOption(mode);
-      else if(mode==='keypad')await page.getByRole('button',{name:'새 요청'}).click();
+      else if(mode==='keypad'||mode==='dual'||mode==='recover')await page.getByRole('button',{name:'새 요청'}).click();
       await status('휴대폰 입력 대기');
       await sizes();
       const before=sent;
@@ -68,7 +77,15 @@ try {
         await status('휴대폰에서 세부 내용 확인');
         await phone.locator('#details').getByText('DEMO-A-0417',{exact:true}).waitFor();
         await sizes();
-        if(mode==='keypad'){
+        if(mode==='dual'){
+          await press('250,000원 모의 서명');await status('두 번째 기기 · 금액 재입력');
+          assert.equal(sent,before);assert.equal(await phone.locator('#amount').innerText(),'0원');
+          for(const digit of ['2',outcome.includes('불일치')?'4':'5','0','000','요청과 대조'])await press(digit);
+          if(!outcome.includes('불일치')){
+            await status('휴대폰에서 세부 내용 확인');
+            await press(outcome==='사용자 취소'?'취소':'250,000원 교차 서명');
+          }
+        }else if(mode==='keypad'){
           await press('250,000원 확인 후 시험 입력');
           await status('모의 키패드 입력 대기');
           await sizes();
@@ -86,9 +103,10 @@ try {
         }else await press(outcome==='사용자 취소'?'취소':'250,000원 모의 서명');
       }
       await status(outcome);
+      assert.equal(lookups-previousLookups,mode==='recover'?1:0);
       assert.equal(await phone.locator('#sample').textContent(),'');
       assert.equal(await phone.locator('#mask').textContent(),'');
-      assert.equal(sent-before,mismatch||outcome==='사용자 취소'?0:1);
+      assert.equal(sent-before,mismatch||outcome.includes('거래 불일치')||outcome==='사용자 취소'?0:1);
       await sizes();
       console.log(width,mode,outcome);
     }

@@ -56,7 +56,7 @@ __all__ = [
 ]
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, repr=False)
 class Receipt:
     """A local approval fact. Never accept a receipt object from the network."""
 
@@ -66,24 +66,8 @@ class Receipt:
     intent: Intent
 
 
-class Guard:
-    """One authority per SQLite file. Use only from trusted backend code."""
-
-    def __init__(
-        self,
-        path: str | Path,
-        *,
-        service: str,
-        issuer: SigningKey,
-        receiver: BoxKey,
-        clock: Callable[[], float] = time.time,
-    ):
-        self._issuer = issuer
-        self._receiver = receiver
-        self._clock = clock
-        self.trust = Trust(
-            service, public(issuer.public_key()), b64(receiver.public_key().public_bytes_raw())
-        )
+class _Ledger:
+    def __init__(self, path: str | Path):
         self._lock = threading.RLock()
         db = self._db = sqlite3.connect(
             str(path),
@@ -98,30 +82,6 @@ class Guard:
             db.execute("PRAGMA synchronous=FULL")
             db.execute("PRAGMA trusted_schema=OFF")
             db.execute("PRAGMA foreign_keys=ON")
-            with self._write():
-                db.execute("""CREATE TABLE IF NOT EXISTS authority(
-                    id INTEGER PRIMARY KEY CHECK(id=1), service TEXT NOT NULL,
-                    issuer TEXT NOT NULL, receiver TEXT NOT NULL)""")
-                db.execute(
-                    "INSERT OR IGNORE INTO authority VALUES(1,?,?,?)",
-                    (service, self.trust.issuer, self.trust.receiver),
-                )
-                require(
-                    db.execute("SELECT * FROM authority").fetchone()
-                    == (1, service, self.trust.issuer, self.trust.receiver),
-                    "authority",
-                )
-                db.execute("""CREATE TABLE IF NOT EXISTS devices(
-                    key TEXT PRIMARY KEY NOT NULL, owner TEXT NOT NULL,
-                    active INTEGER NOT NULL CHECK(active IN (0,1)))""")
-                db.execute("""CREATE TABLE IF NOT EXISTS requests(
-                    op TEXT PRIMARY KEY NOT NULL, owner TEXT NOT NULL,
-                    device TEXT NOT NULL REFERENCES devices(key), ref BLOB UNIQUE NOT NULL,
-                    state TEXT NOT NULL CHECK(state IN ('pending','cancelled','denied','accepted')),
-                    deadline INTEGER NOT NULL, accepted_at INTEGER)""")
-                db.execute(
-                    "CREATE INDEX IF NOT EXISTS by_device ON requests(device) WHERE state='pending'"
-                )
         except BaseException:
             db.close()
             raise
@@ -147,6 +107,56 @@ class Guard:
             except BaseException:
                 db.rollback()
                 raise
+
+
+class Guard(_Ledger):
+    """One authority per SQLite file. Use only from trusted backend code."""
+
+    def __init__(
+        self,
+        path: str | Path,
+        *,
+        service: str,
+        issuer: SigningKey,
+        receiver: BoxKey,
+        clock: Callable[[], float] = time.time,
+    ):
+        self._issuer = issuer
+        self._receiver = receiver
+        self._clock = clock
+        self.trust = Trust(
+            service, public(issuer.public_key()), b64(receiver.public_key().public_bytes_raw())
+        )
+        super().__init__(path)
+        try:
+            with self._write() as db:
+                require(db.execute("PRAGMA application_id").fetchone()[0] == 0, "storage")
+                db.execute("""CREATE TABLE IF NOT EXISTS authority(
+                    id INTEGER PRIMARY KEY CHECK(id=1), service TEXT NOT NULL,
+                    issuer TEXT NOT NULL, receiver TEXT NOT NULL)""")
+                db.execute(
+                    "INSERT OR IGNORE INTO authority VALUES(1,?,?,?)",
+                    (service, self.trust.issuer, self.trust.receiver),
+                )
+                require(
+                    db.execute("SELECT * FROM authority").fetchone()
+                    == (1, service, self.trust.issuer, self.trust.receiver),
+                    "authority",
+                )
+                db.execute("""CREATE TABLE IF NOT EXISTS devices(
+                    key TEXT PRIMARY KEY NOT NULL, owner TEXT NOT NULL,
+                    active INTEGER NOT NULL CHECK(active IN (0,1)))""")
+                db.execute("""CREATE TABLE IF NOT EXISTS requests(
+                    op TEXT PRIMARY KEY NOT NULL, owner TEXT NOT NULL,
+                    device TEXT NOT NULL REFERENCES devices(key), ref BLOB UNIQUE NOT NULL,
+                    state TEXT NOT NULL CHECK(state IN ('pending','cancelled','denied','accepted')),
+                    deadline INTEGER NOT NULL, accepted_at INTEGER)""")
+                db.execute(
+                    "CREATE INDEX IF NOT EXISTS by_device ON requests(device) WHERE state='pending'"
+                )
+        except BaseException:
+            self.close()
+            raise
 
     def enroll(self, user: str, key: str) -> None:
         """Privileged. Authenticate owner and prove possession before invoking."""

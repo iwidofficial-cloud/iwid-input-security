@@ -1,11 +1,14 @@
-import {approve,generateDevice} from './keyguard.mjs';
+import {approvePrivate,reviewPrivate,generatePrivateDevice} from './keyguard.mjs';
 const $=id=>document.getElementById(id);
 const origin=document.documentElement.dataset.parent;
 const report=state=>parent.postMessage(state,origin);
 const recipient=Object.freeze({source:'DEMO-S-0071',bank:'모의은행',account:'DEMO-A-0417',name:'가람부품',fee:'0'});
 const fmt=n=>Number(n).toLocaleString('ko-KR')+'원';
 const messages={
+  uncertain:['처리 결과 미확인','자동으로 다시 제출하지 않았습니다. 먼저 기존 요청의 승인 기록을 확인하세요.'],
   denied:['요청을 확인할 수 없습니다','PC에서 새 요청을 시작하세요.'],
+  paired:['두 서명 확인','서로 다른 두 모의 기기에서 같은 계좌와 금액을 확인해 한 건을 승인했습니다.'],
+  recovered:['승인 결과 복구','응답이 끊겼지만 원래 요청의 처리 결과를 조회했습니다. 서명을 다시 제출하지 않았습니다.'],
   accepted:['한 건 승인','등록 기기 서명과 암호화한 시험 표식을 검증했습니다. 실제 송금은 없습니다.'],
   matched:['입력 확인 · 한 건 승인','서버가 서명을 검증하고 시험 글자 네 개를 복호화해 대조했습니다. 실제 송금은 없습니다.'],
   incorrect:['입력이 다릅니다','입력값이 달라 이 요청은 종료했습니다. PC에서 새 요청을 시작하세요.'],
@@ -49,15 +52,18 @@ function tick(){
 }
 async function start(mode,version){
   if(version!==generation)return;
-  const device=await generateDevice();
-  const request=await action({device:device.device,mode});
+  const device=await generatePrivateDevice();
+  const reviewer=mode==='dual'?await generatePrivateDevice():null;
+  const request=await action({device:device.device,mode,...(reviewer?{reviewer:reviewer.device}:{})});
+  if(!!request.reviewPacket!==!!reviewer)throw Error('denied');
   if(version!==generation)return;
   if(mode==='keypad'&&(typeof request.sample!=='string'||!/^[A-F]{4}$/.test(request.sample)))throw Error('denied');
-  current={device,...request};
+  $('deviceName').textContent=reviewer?'모의 기기 1 / 2':'등록 휴대폰';
+  current={device,reviewer,...request};
   deadline=Date.now()+119000;tick();update();show('input');report('ready');
 }
 addEventListener('message',e=>{
-  if(e.source!==parent||e.origin!==origin||!['normal','keypad','account','amount','revoked','repeat'].includes(e.data?.mode))return;
+  if(e.source!==parent||e.origin!==origin||!['normal','keypad','account','amount','revoked','repeat','recover','dual'].includes(e.data?.mode))return;
   const version=++generation;
   reset();show('end');$('message').textContent='새 요청 준비 중';$('hint').textContent='';
   serial=serial.then(()=>start(e.data.mode,version)).catch(()=>{if(version===generation)finish('denied');});
@@ -105,7 +111,9 @@ $('cancel').onclick=()=>closeEntry(false);
 $('clear').onclick=()=>{
   if(entry){entry.bytes.fill(0);entry.size=0;updateEntry();}
 };
-function confirmReview({intent},version,sample){
+function confirmReview({intent,role},version,sample){
+  $('details').replaceChildren();
+  $('reviewTitle').textContent=role==='review'?'두 번째 거래 확인':role==='primary'?'첫 번째 거래 확인':'한 건만 승인합니다';
   if(version!==generation)return false;
   const rows=[['출금',intent.source],['받는 사람',intent.name],['은행',intent.bank],
     ['계좌',intent.account],['송금액',fmt(intent.amount)],['수수료',fmt(intent.fee)],['합계',fmt(+intent.amount + +intent.fee)]];
@@ -114,7 +122,7 @@ function confirmReview({intent},version,sample){
     const term=document.createElement('span'), val=document.createElement('b');
     term.textContent=name;val.textContent=value;line.append(term,val);$('details').append(line);
   }
-  $('yes').textContent=fmt(intent.amount)+(sample?' 확인 후 시험 입력':' 모의 서명');
+  $('yes').textContent=fmt(intent.amount)+(role==='review'?' 교차 서명':sample?' 확인 후 시험 입력':' 모의 서명');
   show('review');report('confirm');$('no').focus({preventScroll:true});
   return new Promise(resolve=>{resolveReview=resolve;});
 }
@@ -130,12 +138,30 @@ $('check').onclick=async()=>{
   const expected={...recipient,amount:digits};
   digits='';update();
   try{
-    const {packet,trust,device,binding,sample}=active;
-    const input=sample?{readField:()=>readSample(sample,version)}:{field:new TextEncoder().encode('IWID-DEMO-FIELD')};
-    const reply=await approve({packet,trust,device,binding,expected,...input,
-      confirm:request=>confirmReview(request,version,sample)});
+    const {packet,trust,device,binding,sample,reviewer,reviewPacket,first}=active;
+    const params={packet,trust,device,binding,expected,confirm:request=>confirmReview(request,version,sample)};
+    let reply=first,review;
+    if(first)review=await reviewPrivate(params);
+    else reply=await approvePrivate({...params,paired:!!reviewer,
+      readField:()=>sample?readSample(sample,version):new TextEncoder().encode('IWID-DEMO-FIELD')});
     if(version!==generation)return;
-    const result=await action({run:active.binding.operation,reply});
+    if(reviewer){
+      current={packet:reviewPacket,trust,device:reviewer,binding,first:reply};
+      $('details').replaceChildren();$('deviceName').textContent='모의 기기 2 / 2';
+      update();show('input');report('second');return;
+    }
+    const run=binding.operation;
+    let result;
+    try{
+      result=await action({run,reply,...(review?{review}:{})});
+    }catch{
+      if(version!==generation)return;
+      try {
+        result=await action({run,reconcile:reply.split('.')[1]});
+      }catch{
+        result={state:'uncertain'};
+      }
+    }
     if(version===generation)finish(result.state);
   }catch(e){
     if(version===generation)finish(['cancelled','mismatch'].includes(e.message)?e.message:'denied');

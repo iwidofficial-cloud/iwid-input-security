@@ -12,11 +12,12 @@ from pathlib import Path
 from typing import Any, Self
 
 from iwid_cli import EXAMPLE
-from iwid_keyguard import Binding, BoxKey, Denied, Guard, signing_key
+from iwid_keyguard import Binding, BoxKey, Denied, signing_key
+from iwid_private import PrivateGuard
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
-MODES = ("normal", "keypad", "account", "amount", "revoked", "repeat")
+MODES = ("normal", "keypad", "account", "amount", "revoked", "repeat", "dual", "recover")
 MARKER = b"IWID-DEMO-FIELD"
 
 
@@ -25,7 +26,7 @@ class Lab:
 
     def __init__(self) -> None:
         self.lock = threading.Lock()
-        self.current: Guard | None = None
+        self.current: PrivateGuard | None = None
         self.run = ""
 
     def close(self) -> None:
@@ -38,73 +39,104 @@ class Lab:
         if not isinstance(data, dict) or not all(type(x) is str for x in data.values()):
             raise Denied()
         with self.lock:
-            if set(data) == {"mode", "device"} and data["mode"] in MODES:
+            if data.get("mode") in MODES:
+                mode = data["mode"]
+                keys = {"mode", "device", "reviewer"} if mode == "dual" else {"mode", "device"}
+                if set(data) != keys:
+                    raise Denied()
                 if self.current:
                     self.current.close()
-                self.current = Guard(
+                    self.current = None
+                server = PrivateGuard(
                     ":memory:",
                     service="demo.invalid",
                     issuer=signing_key(),
                     receiver=BoxKey.generate(),
+                    index_key=secrets.token_bytes(32),
+                    dual_from=250000 if mode == "dual" else 5_000_000,
                 )
-                server = self.current
-                self.run = secrets.token_hex(16)
-                self.binding = Binding("demo-user", "local-session", self.run, "synthetic")
+                self.run = ""
+                self.mode = mode
                 self.device = data["device"]
-                self.mode = data["mode"]
-                server.enroll(self.binding.user, self.device)
+                self.reviewer = data.get("reviewer")
+                self.binding = Binding(
+                    "demo-user", "local-session", secrets.token_hex(16), "synthetic"
+                )
                 self.draft = {
                     "account": replace(EXAMPLE, account="DEMO-B-0417"),
                     "amount": replace(EXAMPLE, amount="2500000"),
-                }.get(self.mode, EXAMPLE)
-                packet = server.issue(self.binding, self.draft, device=self.device, ttl=120)
+                }.get(mode, EXAMPLE)
+                try:
+                    server.enroll(self.binding.user, self.device)
+                    if self.reviewer is not None:
+                        server.enroll(self.binding.user, self.reviewer)
+                    self.job = server.issue(
+                        self.binding,
+                        self.draft,
+                        device=self.device,
+                        reviewer=self.reviewer,
+                        ttl=120,
+                    )
+                except BaseException:
+                    server.close()
+                    raise
+                self.current = server
+                self.run = self.binding.operation
                 meta: dict[str, Any] = {
-                    "packet": packet,
+                    "packet": self.job.primary,
                     "binding": asdict(self.binding),
                     "trust": asdict(server.trust),
                 }
+                if self.job.review:
+                    meta["reviewPacket"] = self.job.review
                 self.marker = MARKER
-                if self.mode == "keypad":
+                if mode == "keypad":
                     sample = "".join(secrets.choice("ABCDEF") for _ in range(4))
                     self.marker = sample.encode("ascii")
                     meta["sample"] = sample
                 return meta
-            if not self.current or set(data) != {"run", "reply"} or data["run"] != self.run:
+            if not self.current or self.run != data.get("run"):
                 raise Denied()
             server = self.current
+            if set(data) == {"run", "reconcile"} and data["reconcile"] == self.job.reference:
+                state = server.outcome(self.binding, self.draft, self.job.primary)
+                return {"state": "recovered" if state == "accepted" else "denied"}
+            if set(data) != ({"run", "reply", "review"} if self.reviewer else {"run", "reply"}):
+                raise Denied()
             if self.mode == "revoked":
                 server.revoke(self.binding.user, self.device)
-                try:
-                    server.consume(
-                        data["reply"],
-                        binding=self.binding,
-                        expected=self.draft,
-                        check_field=lambda value, _: secrets.compare_digest(value, MARKER),
-                    )
-                except Denied:
-                    return {"state": "revoked"}
-                raise RuntimeError("Revocation invariant failed")
 
             def submit() -> None:
                 server.consume(
                     data["reply"],
                     binding=self.binding,
                     expected=self.draft,
-                    check_field=lambda value, _: secrets.compare_digest(value, self.marker),
+                    device=self.device,
+                    reviewer=self.reviewer,
+                    review=data.get("review"),
+                    check_field=lambda v: secrets.compare_digest(v, self.marker),
                 )
 
             try:
                 submit()
             except Denied as exc:
+                if self.mode == "revoked" and str(exc) == "device":
+                    return {"state": "revoked"}
                 if (
                     self.mode == "keypad"
                     and str(exc) == "field"
-                    and server.status(self.binding.user, self.run) == "denied"
+                    and server.outcome(self.binding, self.draft, self.job.primary) == "denied"
                 ):
                     return {"state": "incorrect"}
                 raise
+            if self.mode == "revoked":
+                raise RuntimeError("Revocation invariant failed")
             if self.mode == "keypad":
                 return {"state": "matched"}
+            if self.mode == "dual":
+                return {"state": "paired"}
+            if self.mode == "recover":
+                return {"state": "response-lost"}
             if self.mode == "repeat":
                 try:
                     submit()
@@ -208,6 +240,9 @@ class Handler(BaseHTTPRequestHandler):
             result = self.server.lab.process(data)
         except (ValueError, Denied, RecursionError):
             self._send(400, b'{"state":"denied"}', "application/json")
+            return
+        if result.get("state") == "response-lost":
+            self._send(503)
             return
         self._send(200, json.dumps(result).encode(), "application/json")
 

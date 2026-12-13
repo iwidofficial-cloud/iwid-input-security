@@ -94,7 +94,7 @@ def identifier(value: str) -> None:
     )
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, repr=False)
 class Binding:
     """Opaque, non-secret references supplied by the authenticated host."""
 
@@ -108,7 +108,7 @@ class Binding:
             identifier(v)
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, repr=False)
 class Intent:
     """Full identifiers. Amount and fee use decimal won, never floats."""
 
@@ -133,7 +133,7 @@ class Intent:
         require(re.fullmatch(r"0|[1-9][0-9]{0,11}", self.fee) is not None, "fee")
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, repr=False)
 class Trust:
     """Pinned out-of-band. Never build this from a QR or an incoming request."""
 
@@ -152,7 +152,7 @@ class Trust:
             raise Denied("receiver") from None
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, repr=False)
 class Request:
     binding: Binding
     intent: Intent

@@ -7,7 +7,7 @@ import pytest
 
 from demo import MARKER, Demo, Lab
 from iwid_cli import EXAMPLE
-from iwid_keyguard import Binding, Denied, Trust, approve, public, signing_key
+from iwid_private import Binding, Denied, Device, Trust, approve_private
 
 
 @pytest.mark.parametrize(
@@ -25,22 +25,24 @@ from iwid_keyguard import Binding, Denied, Trust, approve, public, signing_key
 def test_demo_flow(mode, result):
     lab = Lab()
     try:
-        device = signing_key()
-        meta = lab.process({"mode": mode, "device": public(device.public_key())})
+        device = Device()
+        meta = lab.process({"mode": mode, "device": device.address})
         binding = Binding(**meta["binding"])
 
         def consent(req):
             return True
 
         try:
-            reply = approve(
+            reply = approve_private(
                 meta["packet"],
                 binding=binding,
                 device=device,
                 expected=EXAMPLE,
-                field=(b"XXXX" if result == "incorrect" else meta["sample"].encode())
-                if mode == "keypad"
-                else MARKER,
+                read_field=lambda: (
+                    (b"XXXX" if result == "incorrect" else meta["sample"].encode())
+                    if mode == "keypad"
+                    else MARKER
+                ),
                 trust=Trust(**meta["trust"]),
                 confirm=consent,
             )
@@ -66,7 +68,7 @@ def test_lab_origins_and_data_minimization():
 
         assert lab.phone.server_port != lab.pc.server_port
         good = {"Origin": lab.phone.origin, "Content-Type": "application/json"}
-        start = json.dumps({"device": public(signing_key().public_key()), "mode": "normal"})
+        start = json.dumps({"device": Device().address, "mode": "normal"})
         for s in (lab.pc, lab.phone):
             status, h, _ = request(s, "GET", "/")
             assert status == 200
