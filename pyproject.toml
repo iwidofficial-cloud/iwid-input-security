@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "iwid-keyguard"
-version = "0.2.0"
+version = "0.3.0"
 description = "Sealed transaction requests, encrypted fields and single-use approval for one or two devices"
 requires-python = ">=3.12"
 license = "MIT"

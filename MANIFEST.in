@@ -2,7 +2,9 @@ include KG2.md CHANGELOG.md verify_privacy.py test_privacy.py
 include README.md SECURITY.md PROTOCOL.md VALIDATION.md CONTRIBUTING.md LICENSE
 include package.json package-lock.json requirements.txt requirements-dev.txt
 include .github/workflows/verify.yml
-include windows/KeyGuard.cs windows/app.manifest windows/build.ps1
+include MOBILE.md
+recursive-include windows *.cs *.manifest *.py *.ps1
+recursive-include android *.xml *.java *.py
 include iwid_private.py iwid_sealed.py test_private.py
 include demo.py pc.html phone.html style.css
 include keyguard.mjs pc.mjs phone.mjs

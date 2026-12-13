@@ -9,6 +9,9 @@ from verify_privacy import inspect_file
     "name,sample",
     [
         ("example.key", b""),
+        ("signing.jks", b""),
+        ("private.dpapi", b""),
+        ("release.keystore", b""),
         (".env.local", b""),
         ("../out.txt", b""),
         ("module.py", b"ghp_" + b"x" * 40),

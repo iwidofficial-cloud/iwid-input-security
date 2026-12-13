@@ -23,6 +23,10 @@ BLOCKED = {
     ".key",
     ".p12",
     ".pfx",
+    ".keystore",
+    ".jks",
+    ".dpapi",
+    ".idsig",
     ".db",
     ".sqlite",
     ".log",
@@ -47,6 +51,8 @@ FORMATS = {
     ".ps1",
     ".cs",
     ".manifest",
+    ".xml",
+    ".java",
 }
 LIMIT = 3_000_000
 
@@ -75,7 +81,9 @@ def inspect_file(name: str, data: bytes, *, source: bool = False) -> None:
 def release(path: Path) -> None:
     if path.stat().st_size > LIMIT:
         raise ValueError("size limit")
-    if path.suffix in {".whl", ".zip"}:
+    if path.suffix in {".whl", ".zip", ".apk"}:
+        if path.suffix == ".apk":
+            inspect_file(path.name, path.read_bytes())
         with zipfile.ZipFile(path) as z:
             files = [e for e in z.infolist() if not e.is_dir()]
             if sum(e.file_size for e in files) > LIMIT or len({f.filename for f in files}) != len(
@@ -99,7 +107,7 @@ def release(path: Path) -> None:
                 if stream is None:
                     raise ValueError("archive type")
                 inspect_file(member.name, stream.read())
-    elif path.suffix in {".exe", ".txt"}:
+    elif path.suffix in {".exe", ".txt", ".msi"}:
         inspect_file(path.name, path.read_bytes())
     else:
         raise ValueError("unsupported package")

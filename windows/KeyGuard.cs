@@ -1,20 +1,18 @@
 // SPDX-License-Identifier: MIT
 // IWID KeyGuard. A visible, time-limited Windows device-change notice.
 using System;
-using System.Diagnostics;
-using System.Drawing;
+using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
-using Microsoft.Win32;
 
 [assembly: AssemblyTitle("IWID KeyGuard")]
 [assembly: AssemblyProduct("IWID KeyGuard")]
 [assembly: AssemblyCompany("IWID")]
 [assembly: AssemblyCopyright("Copyright © 2026 IWID")]
-[assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyFileVersion("0.3.0.0")]
 
 namespace IWID.KeyGuard
 {
@@ -116,151 +114,6 @@ namespace IWID.KeyGuard
         }
     }
 
-    internal sealed class MonitorForm : Form
-    {
-        private readonly Session session = new Session();
-        private readonly Stopwatch clock = Stopwatch.StartNew();
-        private readonly Notifications notices;
-        private readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
-        private readonly Label phase = new Label();
-        private readonly Label countdown = new Label();
-        private readonly Label hint = new Label();
-        private readonly Button primary = new Button();
-        private readonly Button simulate = new Button();
-        private readonly Color ink = Color.FromArgb(17, 40, 56);
-        private readonly Color green = Color.FromArgb(4, 104, 87);
-
-        internal MonitorForm(Notifications source)
-        {
-            notices = source;
-            Text = "IWID KeyGuard  ·  키보드 연결 알림";
-            StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Color.FromArgb(242, 246, 248);
-            ForeColor = ink;
-            ClientSize = new Size(454, 492);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            MaximizeBox = false;
-            AutoScaleDimensions = new SizeF(96, 96);
-            AutoScaleMode = AutoScaleMode.Dpi;
-            Font = new Font("Malgun Gothic", 10);
-            AddLabel(new Label(), "IWID   /   KEYGUARD                                  0.2.0", 25, 28, 10);
-            AddLabel(phase, "", 76, 44, 19);
-            AddLabel(countdown, "", 121, 64, 30);
-            AddLabel(hint, "", 197, 65, 11);
-            StyleButton(primary, 276);
-            StyleButton(simulate, 338);
-            simulate.Text = "변경 알림 시험";
-            simulate.BackColor = Color.White;
-            AddLabel(new Label(), "키 입력과 장치 식별자를 읽거나 저장하지 않습니다.\n연결 알림만 제공하며 다른 앱의 입력을 차단하지 않습니다.", 405, 67, 9);
-            primary.Click += delegate { Toggle(); };
-            simulate.Click += delegate { notices.Signal(); RefreshState(); };
-            if (!notices.Listening) session.Disable();
-            timer.Interval = 200;
-            timer.Tick += delegate { RefreshState(); };
-            timer.Start();
-            RefreshState();
-        }
-
-        private void AddLabel(Label label, string title, int y, int height, float size)
-        {
-            label.Text = title;
-            label.Font = new Font("Malgun Gothic", size, size >= 19 ? FontStyle.Bold : FontStyle.Regular);
-            label.SetBounds(28, y, 398, height);
-            label.TextAlign = ContentAlignment.MiddleLeft;
-            Controls.Add(label);
-        }
-
-        private void StyleButton(Button button, int y)
-        {
-            button.SetBounds(28, y, 398, 50);
-            button.FlatStyle = FlatStyle.Flat;
-            button.FlatAppearance.BorderSize = 0;
-            button.Cursor = Cursors.Hand;
-            Controls.Add(button);
-        }
-
-        private void Toggle()
-        {
-            var previous = session.State;
-            RefreshState();
-            if (session.State != previous) return;
-            if (previous == Phase.Watching || previous == Phase.Changed) session.Reset();
-            else session.Start(clock.ElapsedMilliseconds);
-            RefreshState();
-        }
-
-        private void RefreshState()
-        {
-            var previous = session.State;
-            session.Tick(clock.ElapsedMilliseconds, notices.Take());
-            if (session.State == Phase.Changed && previous == Phase.Watching)
-            {
-                TopMost = true;
-                WindowState = FormWindowState.Normal;
-            }
-            else if (session.State != Phase.Changed) TopMost = false;
-            var alert = session.State == Phase.Changed || session.State == Phase.Unavailable;
-            phase.ForeColor = primary.BackColor = alert ? Color.FromArgb(164, 54, 36) : green;
-            primary.ForeColor = Color.White;
-            primary.Enabled = session.State != Phase.Unavailable;
-            simulate.Enabled = session.State == Phase.Watching;
-            countdown.Text = "05:00";
-            switch (session.State)
-            {
-                case Phase.Watching:
-                    phase.Text = "연결 변화 확인 중";
-                    countdown.Text = TimeSpan.FromSeconds((session.Remaining + 999) / 1000).ToString(@"mm\:ss");
-                    hint.Text = "키보드 연결이 바뀌거나 확인이 중단되면\n알림을 표시합니다.";
-                    primary.Text = "이번 확인 종료";
-                    break;
-                case Phase.Changed:
-                    phase.Text = "입력을 잠시 멈추세요";
-                    countdown.Text = "확인 필요";
-                    hint.Text = "장치 변경, 일시 중단 또는 시험 신호가 있습니다.\n연결 상태를 직접 확인한 뒤 다시 시작하세요.";
-                    primary.Text = "확인 후 대기로 돌아가기";
-                    break;
-                case Phase.Unavailable:
-                    phase.Text = "알림을 시작할 수 없습니다";
-                    countdown.Text = "중단";
-                    hint.Text = "Windows 장치 알림을 등록하지 못했습니다.";
-                    primary.Text = "사용 불가";
-                    break;
-                default:
-                    bool expired = session.State == Phase.Expired;
-                    phase.Text = expired ? "확인 시간이 끝났습니다" : "키보드 연결 알림";
-                    if (expired) countdown.Text = "00:00";
-                    hint.Text = "먼저 현재 연결된 키보드를 확인하세요.\n시작한 뒤 발생하는 변경만 알려 드립니다.";
-                    primary.Text = "5분간 연결 변화 확인";
-                    break;
-            }
-        }
-
-        protected override void OnShown(EventArgs e)
-        {
-            base.OnShown(e);
-            SystemEvents.PowerModeChanged += OnPower;
-            SystemEvents.SessionSwitch += OnSwitch;
-        }
-
-        private void OnPower(object sender, PowerModeChangedEventArgs e)
-        {
-            if (e.Mode == PowerModes.Suspend || e.Mode == PowerModes.Resume) notices.Signal();
-        }
-
-        private void OnSwitch(object sender, SessionSwitchEventArgs e) { notices.Signal(); }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                timer.Dispose();
-                SystemEvents.PowerModeChanged -= OnPower;
-                SystemEvents.SessionSwitch -= OnSwitch;
-            }
-            base.Dispose(disposing);
-        }
-    }
-
     internal static class Program
     {
         private static int Check(Notifications source)
@@ -281,7 +134,7 @@ namespace IWID.KeyGuard
             if (s.State != Phase.Changed) return 14;
             s.Disable();
             s.Start(50);
-            return s.State == Phase.Unavailable ? 0 : 15;
+            return s.State == Phase.Unavailable ? MobileTests.Run() : 15;
         }
 
         [STAThread]
@@ -294,17 +147,31 @@ namespace IWID.KeyGuard
                 using (source)
                 {
                     if (args.Length == 1 && args[0] == "--self-test") result = Check(source);
+                    else if (args.Length == 1 && args[0] == "--check-defender")
+                        result = Defender.Read() == Health.Ready ? 0 : 20;
                     else if (args.Length == 0)
                     {
                         Application.EnableVisualStyles();
                         Application.SetCompatibleTextRenderingDefault(false);
-                        using (var view = new MonitorForm(source)) Application.Run(view);
+                        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+                        var folder = Path.Combine(Environment.GetFolderPath(
+                            Environment.SpecialFolder.LocalApplicationData), "IWID", "KeyGuard");
+                        using (var store = new PhoneStore(folder))
+                        using (var view = new MonitorForm(source, store)) Application.Run(view);
                     }
                     else result = 2;
                 }
                 return source.FailedToClose ? 16 : result;
             }
-            catch (Exception) { return 1; }
+            catch (Exception error)
+            {
+                int line;
+                if (args.Length == 1 && args[0] == "--self-test" &&
+                    error is InvalidOperationException && int.TryParse(error.Message, out line)) return 100 + line;
+                if (args.Length == 0) MessageBox.Show("실행 중인 KeyGuard 창과 설치 파일을 확인하세요.",
+                    "IWID KeyGuard", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return 1;
+            }
         }
     }
 }

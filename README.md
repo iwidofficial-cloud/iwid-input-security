@@ -1,36 +1,36 @@
 # IWID KeyGuard
 
-**민감한 입력을 등록 기기에서 받고, 거래 하나에만 유효한 서명으로 확인합니다.**
+**Windows의 키보드 연결 변화를 확인하고, 내 휴대폰으로 5분 확인을 시작하세요.**
 
-[0.2.0 다운로드](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/tag/v0.2.0) · [변경 기록](CHANGELOG.md) · [자동 검증](https://github.com/iwidofficial-cloud/iwid-keyguard/actions/workflows/verify.yml)
+[0.3.0 공개 시험판](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/tag/v0.3.0) · [설치와 문제 해결](MOBILE.md) · [검증 기록](VALIDATION.md) · [변경 기록](CHANGELOG.md) · [자동 검증](https://github.com/iwidofficial-cloud/iwid-keyguard/actions/workflows/verify.yml)
 
-| 원하는 작업 | 시작할 곳 |
+| 원하는 작업 | 다운로드와 안내 |
 | --- | --- |
-| Windows에서 키보드 연결 변화 확인 | [Windows 실행 파일](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.2.0/IWID-KeyGuard-Windows-0.2.0.exe)과 [사용법](#windows-연결-알림) |
-| 암호화와 교차 승인을 직접 시험 | [전체 소스 ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.2.0/iwid-keyguard-0.2.0.zip)과 아래 빠른 시작 |
-| 서비스 개발에 활용 | [KG2 연동 예제](KG2.md)와 [운영 전 확인 사항](SECURITY.md) |
+| 내 PC에 설치 | [Windows x64 설치 파일 · MSI](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/IWID-KeyGuard-Windows-0.3.0.msi) |
+| 내 휴대폰에 설치 | [IWID Auth · Android 11 이상 · APK](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/IWID-Auth-0.3.0.apk) |
+| 압축을 풀어 실행 | [Windows 무설치 ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/IWID-KeyGuard-Windows-0.3.0-portable.zip) |
+| 직접 확인하거나 개발 | [파일 해시](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/SHA256SUMS.txt) · [전체 소스 ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/iwid-keyguard-0.3.0.zip) · [기여하기](CONTRIBUTING.md) |
 
-[빠른 시작](#빠른-시작) · [직접 입력 시험](#직접-입력-시험) · [연동 규격](KG2.md) · [검증 기록](VALIDATION.md) · [보안 범위](SECURITY.md) · [기여하기](CONTRIBUTING.md)
+**보호 범위**
+PC 전체에서 알려진 악성 프로그램을 탐지하고 차단하는 주체는 Microsoft Defender입니다. KeyGuard는 이 보호 상태와 키보드 연결 변화를 확인하며 빠른 검사와 전체 검사를 시작할 수 있습니다. 다른 앱의 키 입력을 가로채지 않습니다. 미탐지 악성 코드, 감염된 OS, 하드웨어 키로거까지 차단할 수는 없습니다. 확인 중인 5분은 안전 보증 시간이 아닙니다.
 
-IWID가 공개하는 Python 검증기와 Web Crypto 입력 모듈입니다. PC에서 거래를 시작하면 등록 기기가 별도로 알고 있는 수취인과 사용자가 직접 입력한 금액을 대조합니다. 확인을 마친 뒤에만 민감한 필드에 쓸 바이트를 받고, 암호화한 결과와 거래 요청을 함께 서명합니다. 서버는 등록 상태와 원래 거래를 다시 확인하고 승인 기록을 한 번만 확정합니다.
+## PC와 휴대폰 연결
 
-> **0.2.0 개발자 프리뷰 · MIT**
->
-> 모의 데이터 전용 예제입니다. 실제 비밀번호, 인증번호, 계좌 정보는 넣지 마세요. 금융망 연결, 운영용 기기 등록, OS 전체의 키로거 차단은 포함하지 않습니다. 두 화면을 한 브라우저에 띄우는 데모는 독립된 기기 두 대의 보안 경계를 제공하지 않습니다.
+1. 지원 중인 Windows x64에서 MSI를 열고 **Install**과 **Finish**를 차례로 누릅니다. 시작 메뉴에서 **IWID KeyGuard**를 엽니다. Defender 실시간 보호와 동작 감시가 필요합니다.
+2. 화면 잠금이 설정된 Android에 **IWID Auth**를 설치합니다. Windows에서 **IWID Auth 연결**을 누르고, 휴대폰에서 **연결 QR 스캔**을 선택합니다. 등록 QR에는 비밀키가 들어 있습니다. 공유하거나 캡처하지 마세요.
+3. 두 화면의 연결 ID와 요청을 대조하고 휴대폰에서 기기 잠금이나 생체 인증으로 승인합니다. **8자리**가 보이면 PC의 KeyGuard 숫자 버튼으로 입력합니다. 이후 확인을 시작할 때마다 새 요청 QR을 스캔합니다.
+4. iPhone은 **표준 인증 앱 연결**에서 시간 기반 일회용 번호를 지원하는 앱을 이용합니다. 이 경로는 **6자리** 번호만 사용하며 요청별 승인과 IWID Auth 전용 앱은 Android에 제공됩니다.
+5. **변경 알림 시험**을 눌러 경고가 유지되는지 확인합니다. 모르는 장치가 나타나거나 보호가 중단되면 입력을 멈추고 Windows 보안과 연결된 장치를 확인하세요.
 
-## Windows 연결 알림
+Windows 배포본에는 Authenticode 서명이 없습니다. Android APK는 IWID 전용 키로 서명한 직접 배포판입니다. 설치 전 [서명과 해시 확인 방법](MOBILE.md)을 확인하세요. 운영체제가 설치를 막으면 보안 정책을 해제하지 마세요. 실물 휴대폰 조합과 실제 위협 차단률은 검증하지 않았습니다.
 
-Windows 10·11의 .NET Framework 4.8 환경에서 별도 설치 없이 실행하는 선택형 도구입니다. 코드 서명이 없는 개발자 프리뷰입니다. Windows의 보호 기능을 끄지 마세요. [릴리스의 SHA256SUMS.txt](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.2.0/SHA256SUMS.txt)와 다운로드 파일의 해시를 비교하거나 [소스](windows/KeyGuard.cs)에서 직접 빌드할 수 있습니다.
+## 개발자용 거래 승인 예제
 
-```powershell
-Get-FileHash -Algorithm SHA256 .\IWID-KeyGuard-Windows-0.2.0.exe
-```
+[빠른 시작](#빠른-시작) · [직접 입력 시험](#직접-입력-시험) · [KG2 연동 규격](KG2.md) · [보안 범위](SECURITY.md)
 
-1. 현재 연결된 키보드를 확인하고 **5분간 연결 변화 확인**을 누릅니다.
-2. **변경 알림 시험**을 눌러 경고가 유지되는지 확인합니다. **확인 후 대기로 돌아가기**를 누른 뒤 다시 시작합니다.
-3. 확인 중 키보드가 추가·제거되거나 절전·세션 전환·긴 감시 공백이 발생하면 입력을 멈추라는 알림을 표시합니다. 5분이 지나면 직접 다시 시작합니다.
+Python 검증기와 Web Crypto 입력 모듈을 사용합니다. PC에서 거래를 시작하면 등록 기기에 따로 보관한 수취인과 사용자가 입력한 금액을 대조합니다. 확인이 끝나면 민감한 필드를 암호화하고 거래 요청과 함께 서명합니다. 서버는 등록 상태와 원래 거래를 다시 확인하고 승인 기록을 한 번만 확정합니다.
 
-실행 파일은 연결 알림만 제공합니다. 키 입력 내용과 장치 번호를 읽거나 네트워크로 전송하지 않습니다. 이미 연결된 기기의 안전성을 판정하거나 다른 앱의 입력을 막지 않습니다. 거래 확인과 두 키 서명은 아래 SDK와 브라우저 데모에서 제공합니다.
+이 예제는 Windows 확인 세션과 분리되어 있습니다. 모의 데이터만 사용하세요. 실제 계좌, 비밀번호, 은행 인증번호를 입력하지 마세요. 금융망과 연결되지 않으며 한 브라우저의 두 화면에는 물리적으로 분리된 기기의 보호 경계가 없습니다.
 
 ## 빠른 시작
 
@@ -106,7 +106,7 @@ Windows 콘솔 알림은  `.\.venv\Scripts\iwid-keyboards.exe --check`로 등록
 
 ## English quick start
 
-IWID KeyGuard is a developer preview for sealed requests, encrypted input and single-use approvals. KG2 can require two distinct registered key pairs based on amount plus fee. The optional unsigned Windows utility reports keyboard connection changes. It cannot block keyloggers. It pairs a Python verifier with a Web Crypto client. Use synthetic data only. The local demo simulates two roles on one machine. Enrollment, trusted device isolation, login and payment execution belong to the integrating application.
+IWID KeyGuard is a developer preview for sealed requests, encrypted input and single-use approvals. KG2 can require two distinct registered key pairs based on amount plus fee. The unsigned Windows installer adds a Defender status check, user-initiated scans and phone-confirmed keyboard connection monitoring. System-wide malware protection depends on Defender detection. The Android app uses offline QR requests. Standard TOTP is an optional fallback without request binding. See [setup and limitations](MOBILE.md). The separate SDK pairs a Python verifier with a Web Crypto client. Use synthetic data only. The local demo simulates two roles on one machine. Enrollment, trusted device isolation, login and payment execution belong to the integrating application.
 
 With Python 3.12 in a fresh virtual environment, run `python -m pip install -r requirements.txt`, `python -m pip install --no-deps .` and `iwid-keyguard demo`. For the browser demo, run `npm ci --ignore-scripts`, `npm run build` and `python demo.py`. Open the printed loopback URL and enter `250000` in the simulated phone. See the [wire format](KG2.md#wire-format) and [security boundaries](SECURITY.md).
 
