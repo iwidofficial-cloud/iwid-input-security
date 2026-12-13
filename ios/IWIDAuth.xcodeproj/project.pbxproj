@@ -1,0 +1,91 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        A14400000000000000000051 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		A14400000000000000000061 = { isa = PBXBuildFile; fileRef = A14400000000000000000051; };
+		A14400000000000000000052 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Request.swift; sourceTree = "<group>"; };
+		A14400000000000000000062 = { isa = PBXBuildFile; fileRef = A14400000000000000000052; };
+		A14400000000000000000053 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scanner.swift; sourceTree = "<group>"; };
+		A14400000000000000000063 = { isa = PBXBuildFile; fileRef = A14400000000000000000053; };
+		A14400000000000000000054 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault.swift; sourceTree = "<group>"; };
+		A14400000000000000000064 = { isa = PBXBuildFile; fileRef = A14400000000000000000054; };
+        A14400000000000000000001 = {
+            isa = PBXProject;
+            attributes = { BuildIndependentTargetsInParallel = 1; };
+            buildConfigurationList = A14400000000000000000010;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = ko;
+            hasScannedForEncodings = 0;
+            knownRegions = (ko, en, Base);
+            mainGroup = A14400000000000000000003;
+            productRefGroup = A14400000000000000000004;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (A14400000000000000000002,);
+        };
+        A14400000000000000000002 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = A14400000000000000000011;
+            buildPhases = (A14400000000000000000006,A14400000000000000000007,A14400000000000000000008,);
+            buildRules = ();
+            dependencies = ();
+            name = IWIDAuth;
+            productName = IWIDAuth;
+            productReference = A14400000000000000000005;
+            productType = "com.apple.product-type.application";
+        };
+        A14400000000000000000003 = { isa = PBXGroup; children = (A14400000000000000000009,A14400000000000000000004,); sourceTree = "<group>"; };
+        A14400000000000000000004 = { isa = PBXGroup; children = (A14400000000000000000005,); name = Products; sourceTree = "<group>"; };
+        A14400000000000000000005 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IWIDAuth.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        A14400000000000000000006 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A14400000000000000000061,A14400000000000000000062,A14400000000000000000063,A14400000000000000000064,); runOnlyForDeploymentPostprocessing = 0; };
+        A14400000000000000000007 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        A14400000000000000000008 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        A14400000000000000000009 = { isa = PBXGroup; children = (A14400000000000000000051,A14400000000000000000052,A14400000000000000000053,A14400000000000000000054,); path = IWIDAuth; sourceTree = "<group>"; };
+        A14400000000000000000010 = { isa = XCConfigurationList; buildConfigurations = (A14400000000000000000012,A14400000000000000000013,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        A14400000000000000000011 = { isa = XCConfigurationList; buildConfigurations = (A14400000000000000000014,A14400000000000000000015,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        A14400000000000000000012 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; CLANG_ENABLE_MODULES = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+        A14400000000000000000013 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; CLANG_ENABLE_MODULES = YES; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O"; }; name = Release; };
+        A14400000000000000000014 = { isa = XCBuildConfiguration; buildSettings = {
+            CODE_SIGN_STYLE = Automatic;
+            CURRENT_PROJECT_VERSION = 1400;
+            GENERATE_INFOPLIST_FILE = YES;
+            INFOPLIST_KEY_CFBundleDisplayName = "IWID Auth";
+            INFOPLIST_KEY_NSCameraUsageDescription = "내 PC의 IWID KeyGuard 연결 및 승인 QR을 스캔합니다.";
+            INFOPLIST_KEY_NSFaceIDUsageDescription = "PC 연결과 승인번호 발급 전에 본인임을 확인합니다.";
+            INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+            INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+            INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+            IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+            MARKETING_VERSION = 1.4.0;
+            PRODUCT_BUNDLE_IDENTIFIER = kr.iwid.keyguard.auth;
+            PRODUCT_NAME = IWIDAuth;
+            SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            SUPPORTS_MACCATALYST = NO;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = 1;
+        }; name = Debug; };
+        A14400000000000000000015 = { isa = XCBuildConfiguration; buildSettings = {
+            CODE_SIGN_STYLE = Automatic;
+            CURRENT_PROJECT_VERSION = 1400;
+            GENERATE_INFOPLIST_FILE = YES;
+            INFOPLIST_KEY_CFBundleDisplayName = "IWID Auth";
+            INFOPLIST_KEY_NSCameraUsageDescription = "내 PC의 IWID KeyGuard 연결 및 승인 QR을 스캔합니다.";
+            INFOPLIST_KEY_NSFaceIDUsageDescription = "PC 연결과 승인번호 발급 전에 본인임을 확인합니다.";
+            INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+            INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+            INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+            IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+            MARKETING_VERSION = 1.4.0;
+            PRODUCT_BUNDLE_IDENTIFIER = kr.iwid.keyguard.auth;
+            PRODUCT_NAME = IWIDAuth;
+            SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            SUPPORTS_MACCATALYST = NO;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = 1;
+        }; name = Release; };
+    };
+    rootObject = A14400000000000000000001;
+}

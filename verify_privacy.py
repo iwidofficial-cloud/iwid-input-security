@@ -53,6 +53,8 @@ FORMATS = {
     ".manifest",
     ".xml",
     ".java",
+    ".swift",
+    ".pbxproj",
 }
 LIMIT = 3_000_000
 

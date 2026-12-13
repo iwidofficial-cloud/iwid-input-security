@@ -6,6 +6,40 @@ permissions:
   contents: read
 
 jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare Swift CryptoKit with the shared Python test vectors
+        run: |
+          set -eo pipefail
+          xcodebuild -version
+          xcrun swiftc ios/IWIDAuth/Request.swift ios/Tests/main.swift -o "$RUNNER_TEMP/protocol"
+          ANDROID_HOME=. JAVA_HOME=. python3 -c 'import sys,android.build as b; sys.stdout.buffer.write(b.vectors())' | "$RUNNER_TEMP/protocol"
+      - name: Build unsigned iPhone and simulator applications
+        run: |
+          set -eo pipefail
+          for platform in iphoneos iphonesimulator; do
+            xcodebuild -quiet -project ios/IWIDAuth.xcodeproj -target IWIDAuth -configuration Release -sdk "$platform" CODE_SIGNING_ALLOWED=NO SYMROOT="$RUNNER_TEMP/out" OBJROOT="$RUNNER_TEMP/obj" build
+            test -x "$RUNNER_TEMP/out/Release-$platform/IWIDAuth.app/IWIDAuth"
+          done
+      - name: Install and launch on a disposable iPhone simulator
+        run: |
+          set -eo pipefail
+          sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"];print(next(d["udid"] for os in sorted(devices,reverse=True) if "iOS" in os for d in devices[os] if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$sim"
+          xcrun simctl bootstatus "$sim" -b
+          xcrun simctl install "$sim" "$RUNNER_TEMP/out/Release-iphonesimulator/IWIDAuth.app"
+          xcrun simctl launch "$sim" kr.iwid.keyguard.auth
+          sleep 5
+          xcrun simctl spawn "$sim" launchctl list | grep 'UIKitApplication:kr.iwid.keyguard.auth'
+          xcrun simctl terminate "$sim" kr.iwid.keyguard.auth
+          xcrun simctl uninstall "$sim" kr.iwid.keyguard.auth
+          xcrun simctl shutdown "$sim"
+
   verify:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
