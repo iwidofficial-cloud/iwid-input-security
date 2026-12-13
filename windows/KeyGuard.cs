@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("IWID KeyGuard")]
 [assembly: AssemblyCompany("IWID")]
 [assembly: AssemblyCopyright("Copyright © 2026 IWID")]
-[assembly: AssemblyVersion("0.3.0.0")]
-[assembly: AssemblyFileVersion("0.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 namespace IWID.KeyGuard
 {
@@ -147,8 +147,6 @@ namespace IWID.KeyGuard
                 using (source)
                 {
                     if (args.Length == 1 && args[0] == "--self-test") result = Check(source);
-                    else if (args.Length == 1 && args[0] == "--check-defender")
-                        result = Defender.Read() == Health.Ready ? 0 : 20;
                     else if (args.Length == 0)
                     {
                         Application.EnableVisualStyles();

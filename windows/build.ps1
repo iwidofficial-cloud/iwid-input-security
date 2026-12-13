@@ -33,7 +33,7 @@ $argsForBuild = @(
     '/target:winexe', '/platform:anycpu', '/warnaserror+', '/utf8output', '/codepage:65001',
     "/pathmap:$root=.", "/out:$exe", "/win32manifest:$PSScriptRoot\app.manifest"
 )
-foreach ($dll in @('mscorlib','System','System.Core','System.Windows.Forms','System.Drawing','System.Management','System.Security')) {
+foreach ($dll in @('mscorlib','System','System.Core','System.Windows.Forms','System.Drawing','System.Security')) {
     $argsForBuild += "/reference:$runtime\$dll.dll"
 }
 $argsForBuild += "/reference:$dest\QRCoder.dll"
@@ -44,7 +44,15 @@ if ($Interop) {
     & $dotnet $csc @argsForBuild '/target:exe' "/out:$testDir\QrRoundTrip.exe" "$PSScriptRoot\Phone.cs" "$PSScriptRoot\tests\QrRoundTrip.cs"
     if ($LASTEXITCODE) { throw 'Interoperability test compilation failed.' }
 }
-foreach ($file in @('KeyGuard','Protection','Phone','Dashboard','MobileTests')) {
+if ($Interop) {
+    & $dotnet $csc @argsForBuild "/out:$testDir\Fixture.exe" "$PSScriptRoot\tests\Fixture.cs"
+    if ($LASTEXITCODE) { throw 'Fixture build failed.' }
+    & $dotnet $csc @argsForBuild '/target:exe' "/out:$testDir\FileGuardTest.exe" "$PSScriptRoot\Phone.cs" "$PSScriptRoot\Protection.cs" "$PSScriptRoot\FileGuard.cs" "$PSScriptRoot\tests\FileGuardTest.cs"
+    if ($LASTEXITCODE) { throw 'File control test build failed.' }
+    & "$testDir\FileGuardTest.exe"
+    if ($LASTEXITCODE) { throw "File control verification failed with exit code $LASTEXITCODE." }
+}
+foreach ($file in @('KeyGuard','Protection','FileGuard','Phone','Dashboard','MobileTests')) {
     $argsForBuild += "$PSScriptRoot\$file.cs"
 }
 & $dotnet $csc @argsForBuild

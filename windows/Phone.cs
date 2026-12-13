@@ -214,12 +214,14 @@ namespace IWID.KeyGuard
     // The lock belongs to this application instance and covers read/check/replace.
     internal sealed class PhoneStore : IDisposable
     {
+        internal readonly string Folder;
         private readonly string path;
         private readonly FileStream lease;
         private static readonly byte[] context = Encoding.ASCII.GetBytes("IWID/KeyGuard/mobile/3");
 
         internal PhoneStore(string folder)
         {
+            Folder = folder;
             Directory.CreateDirectory(folder);
             lease = new FileStream(Path.Combine(folder, "session.lock"), FileMode.OpenOrCreate,
                                    FileAccess.ReadWrite, FileShare.None);

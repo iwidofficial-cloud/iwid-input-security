@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
     throw 'Use a disposable GitHub-hosted runner for MSI install tests.'
 }
-$msi = (Resolve-Path 'packages/IWID-KeyGuard-Windows-0.3.0.msi').Path
+$msi = (Resolve-Path 'packages/IWID-KeyGuard-Windows-1.4.0.msi').Path
 $target = Join-Path $env:LOCALAPPDATA 'Programs\IWID KeyGuard'
 $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'IWID KeyGuard.lnk'
 if ((Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath $link)) { throw 'Existing installation' }

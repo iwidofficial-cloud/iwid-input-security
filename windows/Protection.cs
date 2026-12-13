@@ -1,102 +1,161 @@
 // SPDX-License-Identifier: MIT
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Management;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace IWID.KeyGuard
 {
-    internal enum Health { Unknown, Off, Old, Threat, Ready }
+    [Flags]
+    internal enum Signals { None = 0, Input = 1, Storage = 2, Network = 4, Context = 8 }
 
-    internal static class Defender
+    // Inspects the contents of executable files only. No keyboard APIs are called.
+    internal static class Inspector
     {
-        private const string Scope = @"\\.\root\Microsoft\Windows\Defender";
-
-        internal static Health Evaluate(bool active, bool current, bool threat)
+        internal static Signals Classify(string block)
         {
-            if (threat) return Health.Threat;
-            if (!active) return Health.Off;
-            return current ? Health.Ready : Health.Old;
+            Signals result = Signals.None;
+            if (Has(block, "GetAsyncKeyState", "SetWindowsHookExW", "SetWindowsHookExA",
+                    "RegisterRawInputDevices", "GetKeyboardState")) result |= Signals.Input;
+            if (Has(block, "WriteFile", "fwrite", "AppendAllText", "WriteAllText")) result |= Signals.Storage;
+            if (Has(block, "WinHttpSendRequest", "HttpSendRequest", "InternetWriteFile",
+                    "WSASend", "UploadString", "SendAsync")) result |= Signals.Network;
+            if (Has(block, "GetForegroundWindow", "GetWindowText", "GetClipboardData"))
+                result |= Signals.Context;
+            return result;
         }
 
-        internal static bool Fresh(Health status, long sample, long now)
+        private static bool Has(string s, params string[] names)
         {
-            return status == Health.Ready && sample >= 0 && sample <= now && now - sample < 15000;
+            foreach (var name in names)
+                if (s.IndexOf(name, StringComparison.Ordinal) >= 0) return true;
+            return false;
         }
 
-        // Fail closed for missing, disabled, stale or inaccessible providers.
-        // Do not query paths, samples, process names or keyboard data.
-        internal static Health Read()
+        internal static bool Review(Signals flags)
         {
-            try
+            return (flags & Signals.Input) != 0 && (flags & Signals.Context) != 0 &&
+                   (flags & (Signals.Network | Signals.Storage)) != 0;
+        }
+
+        internal static bool IsImage(Stream input)
+        {
+            if (input.Length < 128 || input.Length > 256L * 1024 * 1024) return false;
+            using (var r = new BinaryReader(input, Encoding.ASCII, true))
             {
-                bool active = false, current = false, threat = false;
-                int reports = 0;
-                using (var search = new ManagementObjectSearcher(Scope,
-                    "SELECT AMServiceEnabled,AntivirusEnabled,AMRunningMode,RealTimeProtectionEnabled," +
-                    "BehaviorMonitorEnabled,OnAccessProtectionEnabled,DefenderSignaturesOutOfDate," +
-                    "AntivirusSignatureAge FROM MSFT_MpComputerStatus"))
-                using (var rows = search.Get())
+                input.Position = 0;
+                if (r.ReadUInt16() != 0x5a4d) return false;
+                input.Position = 60;
+                int pe = r.ReadInt32();
+                if (pe < 64 || pe > input.Length - 24) return false;
+                input.Position = pe;
+                if (r.ReadUInt32() != 0x4550) return false;
+                input.Position = pe + 22;
+                int flags = r.ReadUInt16();
+                return (flags & 2) != 0 && (flags & 0x2000) == 0;
+            }
+        }
+
+        internal static Signals Analyze(Stream input)
+        {
+            if (!IsImage(input)) throw new InvalidDataException();
+            input.Position = 0;
+            const int window = 65536, overlap = 40;
+            var buf = new byte[window + overlap];
+            int carry = 0, read;
+            Signals flags = Signals.None;
+            while ((read = input.Read(buf, carry, window)) > 0)
+            {
+                int n = carry + read;
+                flags |= Classify(Encoding.ASCII.GetString(buf, 0, n));
+                if (flags == (Signals)15) break;
+                carry = Math.Min(overlap, n);
+                Buffer.BlockCopy(buf, n - carry, buf, 0, carry);
+            }
+            return flags;
+        }
+
+        internal static string Digest(Stream input)
+        {
+            input.Position = 0;
+            using (var sha = SHA256.Create()) return Codes.Hex(sha.ComputeHash(input));
+        }
+
+        internal static bool Local(string path)
+        {
+            if (String.IsNullOrEmpty(path) || path.Length < 4 || path[1] != ':' || path[2] != '\\' ||
+                !Char.IsLetter(path[0]) || path.IndexOf(':', 2) >= 0 ||
+                !path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return false;
+            var drive = new DriveInfo(path.Substring(0, 3));
+            return drive.DriveType == DriveType.Fixed && drive.DriveFormat == "NTFS";
+        }
+    }
+
+    internal sealed class Report
+    {
+        internal int Inspected, Skipped;
+        internal bool Known;
+        internal readonly List<string> Review = new List<string>();
+        internal bool Available { get { return Inspected != 0 && !Known; } }
+    }
+
+    internal sealed class Protection
+    {
+        private sealed class Entry
+        {
+            internal DateTime Changed;
+            internal long Size;
+            internal Signals Flags;
+            internal string Hash;
+        }
+
+        private readonly string folder;
+        private Dictionary<string, Entry> cache =
+            new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+        internal Protection(string storage) { folder = storage; }
+
+        internal Report Snapshot(bool force)
+        {
+            var next = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+            var checkedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var result = new Report();
+            bool needHashes = Directory.GetFiles(folder, "*.hold").Length != 0;
+            foreach (var process in Process.GetProcesses())
+            using (process)
+            {
+                try
                 {
-                    foreach (ManagementObject row in rows)
-                    using (row)
+                    string path = process.MainModule.FileName;
+                    if (!checkedPaths.Add(path)) continue;
+                    if (!Inspector.Local(path)) { result.Skipped++; continue; }
+                    var info = new FileInfo(path);
+                    Entry item;
+                    if (force || !cache.TryGetValue(path, out item) || item.Changed != info.LastWriteTimeUtc ||
+                        item.Size != info.Length || (needHashes && item.Hash == null))
                     {
-                        reports++;
-                        active = Equals(row["AMRunningMode"], "Normal") &&
-                                 Equals(row["AMServiceEnabled"], true) &&
-                                 Equals(row["AntivirusEnabled"], true) &&
-                                 Equals(row["RealTimeProtectionEnabled"], true) &&
-                                 Equals(row["BehaviorMonitorEnabled"], true) &&
-                                 Equals(row["OnAccessProtectionEnabled"], true);
-                        current = Equals(row["DefenderSignaturesOutOfDate"], false) &&
-                                  row["AntivirusSignatureAge"] != null &&
-                                  Convert.ToUInt64(row["AntivirusSignatureAge"]) <= 2;
+                        using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                        {
+                            item = new Entry { Size = info.Length, Changed = info.LastWriteTimeUtc,
+                                Flags = Inspector.Analyze(file), Hash = needHashes ? Inspector.Digest(file) : null };
+                        }
                     }
+                    next[path] = item;
+                    result.Inspected++;
+                    bool known = needHashes && Directory.GetFiles(folder, item.Hash + "-*.hold").Length > 0;
+                    if (known) result.Known = true;
+                    if (known || Inspector.Review(item.Flags)) result.Review.Add(path);
                 }
-                if (reports != 1) return Health.Unknown;
-                using (var search = new ManagementObjectSearcher(Scope, "SELECT IsActive FROM MSFT_MpThreat"))
-                using (var rows = search.Get())
-                {
-                    foreach (ManagementObject row in rows)
-                    using (row)
-                    {
-                        if (!(row["IsActive"] is bool)) return Health.Unknown;
-                        threat |= (bool)row["IsActive"];
-                    }
-                }
-                return Evaluate(active, current, threat);
+                catch (Exception) { result.Skipped++; }
             }
-            catch (Exception) { return Health.Unknown; }
+            cache = next;
+            return result;
         }
 
-        internal static string Describe(Health state)
+        internal static bool Fresh(Report report, long sample, long now)
         {
-            switch (state)
-            {
-                case Health.Ready: return "실시간 보호와 동작 감시가 켜져 있습니다.";
-                case Health.Off: return "Defender 실시간 보호와 동작 감시를 확인하세요.";
-                case Health.Threat: return "활성 위협이 있습니다. Windows 보안을 확인하세요.";
-                case Health.Old: return "Defender 보안 인텔리전트를 업데이트하세요.";
-                default: return "Defender 상태를 확인할 수 없습니다.";
-            }
-        }
-
-        // Only used after the user explicitly requests a scan. No user arguments.
-        internal static int Scan(bool full)
-        {
-            string directory = Path.Combine(Environment.GetFolderPath(
-                Environment.SpecialFolder.ProgramFiles), "Windows Defender");
-            string exe = Path.Combine(directory, "MpCmdRun.exe");
-            if (!File.Exists(exe)) return -1;
-            using (var process = Process.Start(new ProcessStartInfo {
-                FileName = exe, Arguments = full ? "-Scan -ScanType 2" : "-Scan -ScanType 1",
-                WorkingDirectory = directory, UseShellExecute = true, Verb = "runas",
-                WindowStyle = ProcessWindowStyle.Hidden
-            }))
-            {
-                process.WaitForExit();
-                return process.ExitCode;
-            }
+            return report != null && report.Available && sample >= 0 && sample <= now && now - sample < 45000;
         }
     }
 }

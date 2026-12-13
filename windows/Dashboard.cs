@@ -16,7 +16,7 @@ namespace IWID.KeyGuard
         protected static readonly Color Ink = Color.FromArgb(15, 43, 55);
         protected Window(int width, int height)
         {
-            Text = "IWID KeyGuard  ·  0.3.0";
+            Text = "IWID KeyGuard  ·  1.4.0";
             Font = new Font("Malgun Gothic", 10);
             BackColor = Color.FromArgb(243, 248, 247);
             ForeColor = Ink;
@@ -163,6 +163,46 @@ namespace IWID.KeyGuard
         }
     }
 
+    internal sealed class DecisionWindow : Window
+    {
+        internal DecisionWindow(string path, string hash, string action, string finding, string message) : base(556, 450)
+        {
+            Line(action + " 확인", 24, 18, 505, 40, 18);
+            var location = new TextBox { Text = path, ReadOnly = true, Multiline = true,
+                ScrollBars = ScrollBars.Vertical, BackColor = Color.White, RightToLeft = RightToLeft.No };
+            location.SetBounds(24, 70, 508, 66);
+            Controls.Add(location);
+            Line("SHA-256\n" + hash.Substring(0, 32) + "\n" + hash.Substring(32), 24, 141, 508, 72, 9);
+            Line(finding, 24, 220, 508, 55).ForeColor = Red;
+            Line(message, 24, 276, 508, 85);
+            var cancel = ActionButton("변경 없이 닫기", 24, 381, 243, 45, Close);
+            CancelButton = cancel;
+            ActiveControl = cancel;
+            var approve = ActionButton(action, 283, 381, 249, 45, () => { DialogResult = DialogResult.OK; }, true);
+            approve.TabIndex = 2;
+        }
+    }
+
+    internal sealed class ReviewWindow : Window
+    {
+        internal string Selected { get; private set; }
+
+        internal ReviewWindow(Report report) : base(586, 424)
+        {
+            Line("검토할 실행 파일", 24, 18, 540, 42, 17);
+            Line("차단 기록과 일치하거나 여러 위험 신호가 나타난 파일입니다.\n정상 프로그램도 포함될 수 있습니다. 경로를 확인하세요.", 24, 66, 540, 59);
+            var files = new ListBox { HorizontalScrollbar = true };
+            files.SetBounds(24, 140, 538, 185);
+            foreach (string item in report.Review) files.Items.Add(item);
+            Controls.Add(files);
+            ActionButton("닫기", 24, 353, 256, 46, Close);
+            ActionButton("선택한 파일 확인", 298, 353, 264, 46, () => {
+                Selected = files.SelectedItem as string;
+                if (Selected != null) Close();
+            }, true);
+        }
+    }
+
     internal sealed class MonitorForm : Window
     {
         private readonly Session session = new Session();
@@ -170,37 +210,36 @@ namespace IWID.KeyGuard
         private readonly Notifications notices;
         private readonly PhoneStore store;
         private readonly Timer timer = new Timer();
-        private readonly Label title, info, defender, mobile, status;
-        private readonly Button primary, alternate, unlink, simulate, quick, full;
+        private readonly Label title, info, guardState, mobile, status;
+        private readonly Button primary, alternate, unlink, simulate, quick, full, files;
+        private readonly Protection guard;
         private bool paired, broken, reading, scanning, interrupted;
         private long sample = -1, lastTick, nextRead;
-        private Health health;
+        private Report report;
         private Approval dialog;
 
         internal MonitorForm(Notifications source, PhoneStore data) : base(514, 587)
         {
             notices = source;
             store = data;
-            Line("IWID   /   KEYGUARD                                           0.3.0", 24, 12, 466, 32);
+            guard = new Protection(store.Folder);
+            Line("IWID   /   KEYGUARD                                           1.4.0", 24, 12, 466, 32);
             title = Line("", 24, 52, 468, 45, 18);
             info = Line("", 24, 97, 467, 53);
             primary = ActionButton("", 24, 163, 466, 48, MainAction, true);
-            alternate = ActionButton("표준 인증 앱 연결  ·  iPhone 등", 24, 219, 466, 43,
+            alternate = ActionButton("표준 인증 앱 연결  ·  6자리 TOTP", 24, 219, 466, 43,
                 () => Ask('P', Kind.Standard));
             unlink = ActionButton("휴대폰 연결 해제", 24, 219, 466, 43, () => Ask('U', Kind.Android));
             simulate = ActionButton("변경 알림 시험", 24, 219, 466, 43, () => { notices.Signal(); RefreshState(); });
             mobile = Line("", 24, 267, 466, 32, 9);
             status = Line("", 24, 299, 466, 37, 9);
             status.ForeColor = Red;
-            Line("Microsoft Defender", 24, 346, 464, 35, 15);
-            defender = Line("상태를 확인하고 있습니다.", 24, 383, 466, 35);
-            quick = ActionButton("빠른 검사", 24, 427, 130, 44, () => Scan(false));
-            full = ActionButton("전체 검사", 162, 427, 130, 44, () => Scan(true));
-            ActionButton("Windows 보안 열기", 300, 427, 190, 44, () => {
-                try { Process.Start(new ProcessStartInfo("windowsdefender://threat/") { UseShellExecute = true }); }
-                catch (Exception) { status.Text = "시작 메뉴에서 Windows 보안을 열어 주세요."; }
-            });
-            Line("PC 전체에서 알려진 위협의 탐지와 차단은 Defender가 담당합니다.\nKeyGuard는 키 입력을 수집하지 않으며, 키보드 연결이 바뀌거나\n보호 상태를 확인할 수 없으면 이번 확인을 중단합니다.", 24, 488, 468, 76, 9);
+            Line("IWID  ·  실행 파일 보호", 24, 340, 464, 35, 15);
+            guardState = Line("실행 중인 파일을 확인하고 있습니다.", 24, 377, 466, 45, 9);
+            quick = ActionButton("다시 검사", 24, 427, 120, 44, () => CheckProtection(true));
+            full = ActionButton("검토 목록", 152, 427, 130, 44, ShowReport);
+            files = ActionButton("EXE 차단 · 해제", 290, 427, 200, 44, () => Inspect());
+            Line("내 사용자 폴더의 EXE를 선택하면 실행하지 않고 검사합니다.\n차단을 승인하면 해당 파일의 새 실행을 모든 계정에서 제한합니다.\n이미 실행 중인 앱, 복사본, 모든 키로거를 차단할 수는 없습니다.", 24, 488, 468, 76, 9);
             if (!notices.Listening) session.Disable();
             LoadPhone();
             timer.Interval = 200;
@@ -222,44 +261,89 @@ namespace IWID.KeyGuard
             catch (Exception) { broken = true; mobile.Text = "연결 파일을 읽을 수 없어 확인을 중단했습니다."; }
         }
 
-        private async void CheckProtection()
+        private async void CheckProtection(bool force = false)
         {
+            if (reading || scanning) return;
             reading = true;
             long started = clock.ElapsedMilliseconds;
-            Health result = await Task.Run(() => Defender.Read());
+            Report result = null;
+            try { result = await Task.Run(() => guard.Snapshot(force)); }
+            catch (Exception) { }
             if (IsDisposed) return;
             sample = started;
-            health = result;
+            report = result;
             reading = false;
-            nextRead = clock.ElapsedMilliseconds + 5000;
+            nextRead = clock.ElapsedMilliseconds + 15000;
             RefreshState();
         }
 
-        private async void Scan(bool all)
+        private void ShowReport()
         {
-            if (scanning || dialog != null || session.State == Phase.Watching) return;
-            if (MessageBox.Show(this, "Microsoft Defender " + (all ? "전체" : "빠른") +
-                " 검사를 실행합니다. Windows 보안 정책에 따라 위협이 격리될 수 있습니다.\n관리자 권한을 요청할 수 있으며 결과는 Windows 보안에서 확인할 수 있습니다.",
-                "검사 시작", MessageBoxButtons.OKCancel, MessageBoxIcon.Information,
-                MessageBoxDefaultButton.Button2) != DialogResult.OK) return;
+            if (report == null || report.Review.Count == 0 || dialog != null) return;
+            string selection = null;
+            using (var form = new ReviewWindow(report))
+            {
+                form.ShowDialog(this);
+                selection = form.Selected;
+            }
+            if (selection != null) Inspect(selection);
+        }
+
+        private async void Inspect(string path = null)
+        {
+            if (reading || scanning || dialog != null || session.State == Phase.Watching) return;
             scanning = true;
-            status.Text = "Defender 검사 진행 중  ·  창을 닫아도 검사가 계속될 수 있습니다.";
-            RefreshState();
-            int result = -1;
-            try { result = await Task.Run(() => Defender.Scan(all)); }
-            catch (Exception) { }
-            if (IsDisposed) return;
-            scanning = false;
-            status.Text = result == 0 ? "검사 종료  ·  Windows 보안에서 결과를 확인하세요." :
-                "검사 결과 또는 실행 권한을 Windows 보안에서 확인하세요.";
-            nextRead = 0;
-            sample = -1;
-            RefreshState();
+            status.Text = "";
+            try
+            {
+                if (path == null)
+                {
+                    using (var picker = new OpenFileDialog { Title = "내 실행 파일 선택",
+                        Filter = "실행 파일 (*.exe)|*.exe", CheckFileExists = true, Multiselect = false,
+                        DereferenceLinks = false, RestoreDirectory = true })
+                    {
+                        if (picker.ShowDialog(this) != DialogResult.OK) return;
+                        path = picker.FileName;
+                    }
+                }
+                status.Text = "실행하지 않고 파일을 확인하고 있습니다.";
+                using (var subject = await Task.Run(() => new FileGuard(path, store.Folder)))
+                {
+                    if (IsDisposed) return;
+                    var action = subject.Held ? "차단 해제" : "실행 차단";
+                    var message = subject.Held ?
+                        "KeyGuard가 추가했던 실행 제한만 지웁니다. 안전성을 다시 확인했을 때만 해제하세요." :
+                        "이 파일의 새 실행을 모든 계정에서 차단합니다. 실행 중인 앱과 다른 복사본에는 적용되지 않습니다.\n" +
+                        "파일을 이동하거나 수정하기 전에 이 앱에서 해제하세요.";
+                    string finding = Inspector.Review(subject.Flags) ?
+                        "입력 관찰과 기록 또는 통신 관련 문자열이 함께 있습니다. 정상 프로그램일 수도 있습니다." :
+                        "위험 신호 조합을 찾지 못했습니다. 안전성을 보장하지 않습니다.";
+                    using (var view = new DecisionWindow(subject.Name, subject.Hash, action, finding, message))
+                    {
+                        if (view.ShowDialog(this) != DialogResult.OK)
+                        {
+                            status.Text = "파일 권한을 변경하지 않았습니다.";
+                            return;
+                        }
+                    }
+                    await Task.Run(() => subject.Apply());
+                    if (!IsDisposed) status.Text = action + "을 확인했습니다. 파일은 삭제되지 않았습니다.";
+                }
+            }
+            catch (Exception)
+            {
+                if (!IsDisposed) status.Text = "파일 위치·소유권·사용 상태와 기존 권한을 확인하세요.";
+            }
+            finally
+            {
+                scanning = false;
+                if (!IsDisposed) { sample = -1; nextRead = 0; RefreshState(); }
+            }
         }
 
         private bool Ready()
         {
-            return notices.Listening && !broken && !scanning && Defender.Fresh(health, sample, clock.ElapsedMilliseconds);
+            return notices.Listening && !broken && !scanning && Protection.Fresh(report, sample, clock.ElapsedMilliseconds);
         }
 
         private bool Allowed()
@@ -333,7 +417,7 @@ namespace IWID.KeyGuard
                 !notices.Listening ? "장치 알림 사용 불가" :
                 session.State == Phase.Expired ? "확인 시간이 끝났습니다" : "키보드 연결 확인";
             title.ForeColor = alert ? Red : Ink;
-            info.Text = alert ? "장치 변경, 보호 중단 또는 시험 신호가 있었습니다.\n상태를 확인한 뒤 새 요청을 시작하세요." :
+            info.Text = alert ? "장치 변경, 검사 중단 또는 경고 신호가 있었습니다.\n상태를 확인한 뒤 새 요청을 시작하세요." :
                 watch ? "키보드의 연결과 해제를 확인하고 있습니다.\n다른 앱에서 입력하는 내용은 보호 대상에 포함되지 않습니다." :
                 "현재 연결된 키보드를 먼저 확인하세요.\n휴대폰 승인 후 5분 동안 연결 변화를 알려 드립니다.";
             primary.Text = alert ? "확인 후 대기로 돌아가기" : watch ? "이번 확인 종료" :
@@ -343,10 +427,14 @@ namespace IWID.KeyGuard
             unlink.Visible = paired && !watch && !alert;
             unlink.Enabled = alternate.Enabled = ready;
             simulate.Visible = watch;
-            quick.Enabled = full.Enabled = !watch && !scanning;
-            defender.Text = sample < 0 && reading ? "상태를 확인하고 있습니다." :
-                Defender.Describe(health == Health.Ready && !Defender.Fresh(health, sample, now) ? Health.Unknown : health);
-            defender.ForeColor = Defender.Fresh(health, sample, now) ? Green : Red;
+            quick.Enabled = files.Enabled = !watch && !reading && !scanning;
+            full.Enabled = files.Enabled && report != null && report.Review.Count != 0;
+            guardState.Text = scanning ? "파일 확인 중" : reading ? "실행 중인 파일을 확인하고 있습니다." :
+                report == null || report.Inspected == 0 ? "검사를 마치지 못했습니다. 다시 검사하세요." :
+                report.Known ? "차단한 파일과 동일한 실행 파일을 발견했습니다. 목록을 확인하세요." :
+                "실행 파일 " + report.Inspected + "개 확인  ·  검토 " + report.Review.Count +
+                "개  ·  접근 불가 등 제외 " + report.Skipped + "건";
+            guardState.ForeColor = report != null && report.Available && report.Review.Count == 0 ? Green : Red;
         }
 
         protected override void OnShown(EventArgs e)

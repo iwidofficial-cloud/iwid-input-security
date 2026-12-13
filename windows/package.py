@@ -7,8 +7,8 @@ from msilib import schema, sequence
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-VERSION = "0.3.0"
-PRODUCT = "{EABC98D1-4F56-4131-8238-34ED9653B081}"
+VERSION = "1.4.0"
+PRODUCT = "{5D9B32FF-82C6-4CC9-B590-F9BD1AE7E407}"
 UPGRADE = "{46504376-A4F5-48D1-91B9-193EBEE355BE}"
 COMPONENT = "{C70DE848-BE8E-4432-891A-3E5F73C73C18}"
 FILES = {
@@ -38,7 +38,7 @@ def dialogs(db):
             "IWID KeyGuard is installed",
             (
                 "Open IWID KeyGuard in the Start menu to connect your phone. "
-                "The app requires Microsoft Defender real-time protection."
+                "Review apps or pair your phone to start a keyboard connection check."
             ),
             "Finish",
             "Return",

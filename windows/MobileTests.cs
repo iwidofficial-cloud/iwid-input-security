@@ -20,12 +20,16 @@ namespace IWID.KeyGuard
             string path = Path.Combine(dir, "pair.v3");
             try
             {
-                Check(Defender.Evaluate(true, true, true) == Health.Threat);
-                Check(Defender.Evaluate(false, true, false) == Health.Off);
-                Check(Defender.Evaluate(true, false, false) == Health.Old);
-                Check(Defender.Evaluate(true, true, false) == Health.Ready);
-                Check(!Defender.Fresh(Health.Ready, 0, 15000) && !Defender.Fresh(Health.Unknown, 0, 20));
-                Check(Defender.Fresh(Health.Ready, 1, 15000) && !Defender.Fresh(Health.Ready, 2, 1));
+                var report = new Report { Inspected = 1 };
+                Check(!Protection.Fresh(report, 0, 45000) && Protection.Fresh(report, 1, 45000));
+                report.Known = true;
+                Check(!Protection.Fresh(report, 0, 1) && !Protection.Fresh(null, 0, 1));
+                Check(!Inspector.Review(Signals.Input) && !Inspector.Review(Signals.Context | Signals.Network));
+                Check(Inspector.Review(Signals.Context | Signals.Input | Signals.Storage));
+                Check(Inspector.Review(Inspector.Classify("GetKeyboardState WriteFile GetForegroundWindow")));
+                Check(!Inspector.Review(Inspector.Classify("WriteFile")));
+                Check(!Inspector.IsImage(new MemoryStream(new byte[130])));
+                Check(!Inspector.Local("invalid"));
                 var key = Enumerable.Range(0, 32).Select(i => (byte)i).ToArray();
                 string message = "IWID3.C." + new string('A', 16) + "." + new string('B', 32) + ".1800000000";
                 Check(Codes.Response(key, message) == 7165678);

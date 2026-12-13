@@ -67,7 +67,7 @@ public final class Main extends Activity {
         panel.setPadding(dp(24), dp(32), dp(24), dp(30));
         screen.addView(panel);
         setContentView(screen);
-        label("IWID   /   AUTH      0.3.0", 14, GREEN).setTypeface(Typeface.DEFAULT_BOLD);
+        label("IWID   /   AUTH      1.4.0", 14, GREEN).setTypeface(Typeface.DEFAULT_BOLD);
         label(title, 26, INK).setTypeface(Typeface.DEFAULT_BOLD);
     }
 
