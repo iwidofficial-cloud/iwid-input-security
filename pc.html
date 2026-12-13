@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IWID KeyGuard · 가상 승인 실험</title>
+<link rel="stylesheet" href="/style.css">
+<body>
+<main class="layout">
+ <section class="desk">
+  <header><b class="logo">IWID</b> KeyGuard <span class="tag">LOCAL DEMO</span></header>
+  <h1>내가 입력한 거래만 <br>승인할 수 있을까?</h1>
+  <p>모의 청구서를 보고 휴대폰 영역에 금액을 입력하세요. 이 실험은 한 브라우저 안에서 서로 다른 두 출처를 사용합니다.</p>
+  <article class="paper">
+   <div class="line"><small>견본 청구서</small><small>KG · 0417</small></div>
+   <h2>가람부품</h2>
+   <div>모의은행 <code>DEMO-A-0417</code></div>
+   <strong>250,000원</strong>
+  </article>
+  <label for="scenario">서버에서 받은 요청</label>
+  <select id="scenario">
+   <option value="normal">정상 거래</option>
+   <option value="keypad">보호 입력 직접 시험 · 영문 네 글자</option>
+   <option value="account">같은 끝자리의 다른 계좌</option>
+   <option value="amount">금액이 열 배로 변경됨</option>
+   <option value="revoked">서명 직후 기기 등록 해제</option>
+   <option value="repeat">같은 승인 두 번 제출</option>
+  </select>
+  <div class="line status"><span id="result" role="status">기기 준비 중</span><button type="button" id="restart">새 요청</button></div>
+  <small>모의 금액만 사용하세요. 실제 송금·로그인·외부 전송은 없습니다.</small>
+ </section>
+ <iframe src="OTHER_ORIGIN/" title="등록 휴대폰 시뮬레이션"></iframe>
+</main>
+<script type="module" src="/app.mjs"></script>
+</body></html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko" data-parent="OTHER_ORIGIN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IWID KeyGuard · 모의 휴대폰</title>
+<link rel="stylesheet" href="/style.css">
+<body class="mobile">
+<header><b>등록 휴대폰</b><span class="tag">모의 기기</span></header>
+<div class="line"><span class="counter" id="clock"></span><small>저장된 거래처 1곳</small></div>
+<section id="input" hidden>
+ <h2>가람부품</h2>
+ <div>모의은행 <code>DEMO-A-0417</code></div>
+ <label for="amount">청구 금액</label>
+ <output id="amount">0원</output>
+ <div class="pad" role="group" aria-label="모의 금액 전용 숫자판"></div>
+ <button type="button" id="check" class="primary">요청과 대조</button>
+</section>
+<section id="review" hidden>
+ <h2>한 건만 승인합니다</h2>
+ <div id="details"></div>
+ <button class="primary" id="yes" type="button">확인 후 서명</button>
+ <button id="no" type="button">취소</button>
+</section>
+<section id="challenge" hidden>
+ <h2>보호 입력 시험</h2>
+ <p>아래의 시험 글자만 순서대로 누르세요. 실제 개인정보는 사용하지 않습니다.</p>
+ <div class="line"><span>시험 글자</span><strong id="sample"></strong></div>
+ <output id="mask" aria-label="입력 개수"></output>
+ <div class="pad letters" role="group" aria-label="시험 글자 전용 키패드"></div>
+ <button type="button" class="primary" id="send" disabled>암호화하고 서명</button>
+ <div class="line">
+  <button type="button" id="clear">다시 입력</button>
+  <button type="button" id="cancel">입력 취소</button>
+ </div>
+</section>
+<section id="end">
+ <h2 id="message" role="status">기기 키 생성 중</h2>
+ <p id="hint">보안 기능을 사용할 수 없는 환경에서는 진행하지 않습니다.</p>
+</section>
+<script type="module" src="/app.mjs"></script>
+</body></html>
