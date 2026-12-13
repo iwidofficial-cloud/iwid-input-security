@@ -11,7 +11,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from iwid_keyguard import Binding, BoxKey, Denied, Intent, signing_key
+from iwid_input_security import Binding, BoxKey, Denied, Intent, signing_key
 from iwid_private import Device, PrivateGuard, approve_private, review_private
 
 EXAMPLE = Intent("DEMO-S-0071", "모의은행", "DEMO-A-0417", "가람부품", "250000", "0")

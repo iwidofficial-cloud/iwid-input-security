@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 
 from iwid_cli import EXAMPLE
-from iwid_keyguard import Binding, BoxKey, Denied, Guard, approve, public, signing_key
+from iwid_input_security import Binding, BoxKey, Denied, Guard, approve, public, signing_key
 from iwid_protocol import (
     FIELD,
     ISSUE,

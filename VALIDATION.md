@@ -1,5 +1,13 @@
 # 검증 기록
 
+## 1.4.1 · 2026년 12월 13일
+
+[버전별 자동 검증](https://github.com/iwidofficial-cloud/iwid-input-security/actions/workflows/verify.yml)에서 해당 커밋의 각 작업 결과를 확인할 수 있습니다.
+
+- Windows 설치 시험은 새로 설치한 경우와 공개된 1.4.0 MSI에서 업데이트한 경우를 구분합니다. 실행 파일의 제품명과 버전, 설치 파일 해시, 시작 메뉴의 대상, 이전 항목 정리와 제거를 확인합니다.
+- Python 배포 파일과 JavaScript 모듈은 이전 경로와 새 경로에서 같은 API를 제공하는지 확인합니다. 브라우저 예제는 PC와 좁은 화면에서 이름과 화면 너비를 검사합니다.
+- Android는 이전 배포판과 서명 인증서를 대조합니다. iPhone은 소스 빌드와 시뮬레이터를 사용합니다. 실물 휴대폰에서의 카메라와 생체 인증은 검증하지 않았습니다.
+
 ## 1.4.0 · 2026년 12월 13일
 
 | 범위 | 확인한 내용 |
@@ -7,10 +15,10 @@
 | Windows 실행 제한 | 직접 빌드한 무해한 EXE의 최초 실행 성공, 차단 후 Windows 접근 거부, 별개 파일 정상 실행, 손상된 변경 기록으로 해제 거절, 정상 복구 후 재실행 성공. 원래 접근 권한 항목과 순서 대조 |
 | 로컬 검사 | 검토 신호 조합, 신규 검토 항목, 검사 결과 만료, 차단 기록 일치에 대한 상태 검증. 비표시 폼에서 숫자 입력·정정과 연결·확인·해제 시험 |
 | PC와 모바일 | Windows PNG를 Java의 앱 공용 QR 판독 코드로 읽어 왕복. Python이 생성한 서로 다른 임의 벡터 128쌍씩을 Java와 Swift로 검사. 목적 변경·만료·잘못된 요청 거절 |
-| iPhone | [macOS 검사 기록](https://github.com/iwidofficial-cloud/iwid-keyguard/actions/runs/49071372945). 네이티브 기기 대상 미서명 컴파일, 시뮬레이터용 빌드·설치·프로세스 실행 확인·종료·제거 |
+| iPhone | [macOS 검사 기록](https://github.com/iwidofficial-cloud/iwid-input-security/actions/runs/49071372945). 네이티브 기기 대상 미서명 컴파일, 시뮬레이터용 빌드·설치·프로세스 실행 확인·종료·제거 |
 | Android | 기존 서명 인증서 SHA-256과 1.4.0 APK 서명 확인. 0.3.0 에뮬레이터 시험 결과는 아래에 별도 기록 |
 | 회귀 | pytest 103건, Node.js 3건, 브라우저 28개 흐름. 100건의 작업에 800회 제출하여 100건 승인, 700건 중복 거절. Ruff, mypy, npm audit, Python 런타임 pip-audit |
-| 자동 확인 | [GitHub Actions 기록](https://github.com/iwidofficial-cloud/iwid-keyguard/actions/workflows/verify.yml)에서 각 커밋의 Windows 설치·제거, 정책 생성과 macOS·Linux 시험을 확인할 수 있습니다. |
+| 자동 확인 | [GitHub Actions 기록](https://github.com/iwidofficial-cloud/iwid-input-security/actions/workflows/verify.yml)에서 각 커밋의 Windows 설치·제거, 정책 생성과 macOS·Linux 시험을 확인할 수 있습니다. |
 
 같은 Windows PC에서 실행 파일 전체의 문자열을 순차적으로 읽은 초기 구현은 약 25초가 걸렸습니다. PE 가져오기 주변과 관리 코드 메타데이터 일부로 검사 범위를 좁힌 뒤 두 차례 첫 검사는 0.52초와 2.01초, 직후 캐시 검사는 0.15초와 0.13초였습니다. 다른 앱의 실행 상태, 캐시와 디스크 부하를 고정하지 않은 개발 측정입니다. 검사 범위가 달라 탐지 성능 비교에는 사용할 수 없습니다.
 
@@ -26,7 +34,7 @@
 | Android 계산 | Java와 Python 사이 임의 연결 128건의 요청 MAC과 응답 일치. 다른 목적, ID, 만료, 형식 오류 거절 |
 | Android 15 에뮬레이터 | 서명한 앱의 설치·실행·업데이트, 기기 잠금 미설정 안내, 카메라 권한 거절과 허용, 후면 카메라 열기·취소. 별도 계측 빌드에서 합성 요청을 주입해 Keystore와 Android 기기 잠금 인증을 매번 거쳐 3종의 응답 대조 |
 | 회귀 | Python 103건, Node.js 3건, Chromium 28개 흐름 통과. 800회 중 100회 승인과 700회 중복 거절. Ruff, mypy, npm audit와 런타임 pip-audit 통과 |
-| 배포 | APK 서명 확인, 원본·배포 파일의 정보 노출 패턴 검사. [Windows 설치·시작 메뉴·자체 검사·제거와 양 OS의 CI 기록](https://github.com/iwidofficial-cloud/iwid-keyguard/actions/workflows/verify.yml) |
+| 배포 | APK 서명 확인, 원본·배포 파일의 정보 노출 패턴 검사. [Windows 설치·시작 메뉴·자체 검사·제거와 양 OS의 CI 기록](https://github.com/iwidofficial-cloud/iwid-input-security/actions/workflows/verify.yml) |
 
 실물 휴대폰이나 iPhone에서의 광학 판독과 기기별 생체 인증, 실물 키보드 교체, Defender 위협 검체·관리자 검사, 개별 회사 정책과 백신 호환성은 시험하지 않았습니다. 기기 잠금 인증 시험은 별도의 시험 패키지에서 수행했습니다. Windows 설치 화면과 사용자 조작 전체를 직접 시험한 결과로 해석하지 마세요. 탐지율 또는 무결점 보증 수치는 제공하지 않습니다.
 
@@ -46,7 +54,7 @@
 
 브라우저 흐름은 정상, 계좌 변경, 금액 변경, 기기 해제, 중복 제출, 거래 취소, 시험 글자 일치·불일치·입력 취소, 승인 직후 HTTP 503 및 조회 복구, 결과 조회까지 실패할 때의 재제출 중단, 두 번째 키 확인·취소·금액 불일치입니다. 취소 및 거래 불일치에서 서명 제출 횟수가 0인지 검사합니다.
 
-부정확한 발급자·기기·승인 역할·세션·금액·수수료, 재발급 전 서명, 다른 거래의 보조 서명, 승인 기준 경계, 60초 실패 제한, 저장된 상태 변경, 암호화 공급자 오류, 저장 실패와 재시작을 검사했습니다. Python 분기 측정에서 `iwid_private.py`, `iwid_sealed.py`, `iwid_keyguard.py`, `iwid_protocol.py`는 각각 100%, `demo.py`는 78%였습니다. 실행 범위는 보안 수준이나 침해 확률과 별개입니다.
+부정확한 발급자·기기·승인 역할·세션·금액·수수료, 재발급 전 서명, 다른 거래의 보조 서명, 승인 기준 경계, 60초 실패 제한, 저장된 상태 변경, 암호화 공급자 오류, 저장 실패와 재시작을 검사했습니다. Python 분기 측정에서 `iwid_private.py`, `iwid_sealed.py`, `iwid_input_security.py`, `iwid_protocol.py`는 각각 100%, `demo.py`는 78%였습니다. 실행 범위는 보안 수준이나 침해 확률과 별개입니다.
 
 ## 동시 제출 재현
 
@@ -61,7 +69,7 @@ python iwid_cli.py bench --runs 1000 --dual
 python iwid_cli.py bench --runs 300 --disk --dual
 ```
 
-같은 PC에서 버전별 CLI로 차례로 측정한 한 번의 표본입니다. KG1은 [0.1.0](https://github.com/iwidofficial-cloud/iwid-keyguard/tree/v0.1.0)의 처음 두 명령으로 측정했습니다. 등록 이후 발급, 기기 검증, 암호화, 서명, 서버 검증과 상태 확정까지 포함합니다. 사람의 확인, 네트워크, 업무 실행은 제외했습니다. 처리량은 누적 처리 시간으로 계산합니다.
+같은 PC에서 버전별 CLI로 차례로 측정한 한 번의 표본입니다. KG1은 [0.1.0](https://github.com/iwidofficial-cloud/iwid-input-security/tree/v0.1.0)의 처음 두 명령으로 측정했습니다. 등록 이후 발급, 기기 검증, 암호화, 서명, 서버 검증과 상태 확정까지 포함합니다. 사람의 확인, 네트워크, 업무 실행은 제외했습니다. 처리량은 누적 처리 시간으로 계산합니다.
 
 | 경로 | 저장 방식 | 횟수 | p50 | p95 | p99 | 직렬 처리량 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |

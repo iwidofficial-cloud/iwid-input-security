@@ -67,7 +67,7 @@ public final class Main extends Activity {
         panel.setPadding(dp(24), dp(32), dp(24), dp(30));
         screen.addView(panel);
         setContentView(screen);
-        label("IWID   /   AUTH      1.4.0", 14, GREEN).setTypeface(Typeface.DEFAULT_BOLD);
+        label("IWID   /   AUTH      1.4.1", 14, GREEN).setTypeface(Typeface.DEFAULT_BOLD);
         label(title, 26, INK).setTypeface(Typeface.DEFAULT_BOLD);
     }
 
@@ -114,8 +114,8 @@ public final class Main extends Activity {
         if (!message.isEmpty()) label(message, 16, 0xffa13a27);
         if (paired) label(vault.id(), 20, GREEN).setTypeface(Typeface.MONOSPACE);
         label(paired ?
-            "PC의 KeyGuard에서 확인 시작 또는 연결 해제를 누르세요. 직접 요청한 QR만 스캔하세요." :
-            "Windows에서 IWID KeyGuard를 열고 ‘IWID Auth 연결’을 선택하세요. 내 PC에 표시된 QR을 카메라로 읽습니다.", 17, INK);
+            "PC의 IWID Input Security에서 확인 시작 또는 연결 해제를 누르세요. 직접 요청한 QR만 스캔하세요." :
+            "Windows에서 IWID Input Security를 열고 ‘IWID Auth 연결’을 선택하세요. 내 PC에 표시된 QR을 카메라로 읽습니다.", 17, INK);
         button(paired ? "요청 QR 스캔" : "연결 QR 스캔", this::scan);
         if (paired) button("이 휴대폰의 연결 지우기", () -> {
             page("연결을 지울까요?");
@@ -123,7 +123,7 @@ public final class Main extends Activity {
             button("기기 인증 후 지우기", () -> prompt(null, "이 휴대폰의 연결 지우기"));
             button("취소", () -> home(""));
         });
-        label("이 앱은 KeyGuard 전용입니다. 인터넷 연결이 필요 없으며 다른 계정의 QR을 등록할 수 없습니다.", 14, GREEN);
+        label("이 앱은 IWID Input Security 전용입니다. 인터넷 연결이 필요 없으며 다른 계정의 QR을 등록할 수 없습니다.", 14, GREEN);
     }
 
     private void scan() {
@@ -206,7 +206,7 @@ public final class Main extends Activity {
                         visibleCode = true;
                         page("PC에 입력할 승인번호");
                         label(answer, 36, GREEN).setTypeface(Typeface.MONOSPACE);
-                        label("요청을 시작한 KeyGuard 화면에서만 입력하세요. 다른 사람에게 알려 주지 마세요.", 17, INK);
+                        label("요청을 시작한 PC 화면에만 입력하세요. 다른 사람에게 알려 주지 마세요.", 17, INK);
                         label(enrollment ? "PC에서 연결이 끝나지 않았다면 이 휴대폰의 연결을 지운 뒤 다시 등록하세요." :
                             unlink ? "PC에서 해제를 마친 후 휴대폰의 연결도 지우세요." : "이 번호는 이번 요청에만 사용됩니다.", 15, INK);
                         button("번호 숨기기", () -> home(""));

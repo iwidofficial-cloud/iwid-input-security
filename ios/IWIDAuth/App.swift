@@ -31,7 +31,7 @@ struct AuthView: View {
             Color(red: 0.95, green: 0.97, blue: 0.96).ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    Label("IWID   /   AUTH     1.4.0", systemImage: "lock.shield.fill")
+                    Label("IWID   /   AUTH     1.4.1", systemImage: "lock.shield.fill")
                         .foregroundStyle(green).font(.headline)
                     content
                 }
@@ -67,7 +67,7 @@ struct AuthView: View {
     @ViewBuilder private var content: some View {
         if scanning {
             Text("QR 스캔").font(.largeTitle.bold())
-            Text("내 PC의 KeyGuard에서 직접 요청한 QR 한 개만 비추세요.")
+            Text("내 PC의 IWID Input Security에서 직접 요청한 QR 한 개만 비추세요.")
             Camera(result: receive).frame(height: 300).clipShape(RoundedRectangle(cornerRadius: 18))
             control("취소") { reset() }
         } else if let request = pending {
@@ -77,7 +77,7 @@ struct AuthView: View {
                 Text("PC에 입력할 승인번호")
                 Text(digits).font(.system(size: 42, weight: .bold, design: .monospaced))
                     .minimumScaleFactor(0.6).lineLimit(1).privacySensitive()
-                Text("이 PC의 KeyGuard에만 입력하세요. 다른 사람과 공유하지 마세요.")
+                Text("이 PC의 IWID Input Security에만 입력하세요. 다른 사람과 공유하지 마세요.")
                 if request.action == .enroll {
                     Text("PC 연결에 실패하면 이 iPhone의 연결을 지운 뒤 새로 등록하세요.")
                 } else if request.action == .unlink {
@@ -96,7 +96,7 @@ struct AuthView: View {
                 Text(id).font(.title3.monospaced()).foregroundStyle(green)
                 Text("Windows에서 확인 시작 또는 연결 해제를 누른 뒤 요청 QR을 스캔하세요.")
             } else {
-                Text("Windows에서 IWID KeyGuard를 열고 ‘IWID Auth 연결’을 선택하세요. 등록 QR을 공유하거나 저장하지 마세요.")
+                Text("Windows에서 IWID Input Security를 열고 ‘IWID Auth 연결’을 선택하세요. 등록 QR을 공유하거나 저장하지 마세요.")
             }
             if !warning.isEmpty { Text(warning).foregroundStyle(.red) }
             control(identifier == nil ? "연결 QR 스캔" : "요청 QR 스캔") {

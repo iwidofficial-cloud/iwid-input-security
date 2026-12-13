@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Security.AccessControl;
 
-namespace IWID.KeyGuard
+namespace IWID.InputSecurity
 {
     internal static class FileGuardTest
     {

@@ -7,7 +7,7 @@
 - **검사 범위** — Windows에서 현재 권한으로 조회 가능한 로컬 프로세스의 EXE 파일을 데이터로 엽니다. PE 가져오기 테이블 부근과 관리 코드 메타데이터 일부에서 입력 관찰, 화면 맥락, 저장 또는 통신 관련 문자열 조합을 찾습니다. 이 신호는 실제 동작이나 악성 여부를 입증하지 않습니다. 검사 목록은 앱 메모리에만 있습니다. 실행 파일 경로나 입력 문자를 외부로 보내지 않습니다.
 - **제외 영역** — 검사 주기 사이에 끝난 프로그램, 파일이 없는 코드, 보호된 프로세스, 스크립트, DLL, 드라이버, 하드웨어, 감염된 운영체제와 원격 접속은 탐지 또는 차단을 보장하지 않습니다. 디스크 파일과 메모리에서 실제 실행된 코드가 다를 수 있습니다. 변경 시각과 길이를 활용하는 캐시는 신뢰 경계가 아닙니다.
 - **차단과 복원** — 사용자 확인 후 파일 핸들의 실제 경로, 소유권, 링크 수, SHA-256과 권한을 대조합니다. Windows의 [접근 제어 규칙](https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl)을 이용해 Everyone의 해당 파일 실행만 명시적으로 거부합니다. 파일 소유자나 관리자가 권한을 다시 변경할 수 있습니다. 계정 폴더에 남는 `.hold` 이름에는 파일 해시, 크기, 볼륨과 파일을 구분하는 값이 있습니다. 파일 경로와 파일 본문은 기록하지 않습니다. 원래 권한과 변경 후 권한의 지문은 DPAPI로 보호합니다. 기록의 손상과 변경은 해제를 막을 수 있습니다. 실행 제한은 프로그램을 제거한 뒤에도 남을 수 있습니다.
-- **검사 결과** — 같은 파일의 실행 차단은 내용을 복사한 다른 파일에 자동 전파되지 않습니다. 실행 중인 동일 해시가 발견되면 KeyGuard 확인 세션을 중단합니다. 별도 관리자용 내보내기 도구는 Windows App Control 정책 파일을 준비합니다. 검토, 감사 배포, 적용, 복구는 운영자에게 맡깁니다. 실제 장치에 정책을 자동 배포하지 않습니다.
+- **검사 결과** — 같은 파일의 실행 차단은 내용을 복사한 다른 파일에 자동 전파되지 않습니다. 실행 중인 동일 해시가 발견되면 IWID Input Security 확인 세션을 중단합니다. 별도 관리자용 내보내기 도구는 Windows App Control 정책 파일을 준비합니다. 검토, 감사 배포, 적용, 복구는 운영자에게 맡깁니다. 실제 장치에 정책을 자동 배포하지 않습니다.
 - **iPhone** — 최초 등록과 응답은 기기 인증 후 진행됩니다. [암호가 설정된 해당 기기의 키체인](https://developer.apple.com/documentation/security/ksecattraccessiblewhenpasscodesetthisdeviceonly)에 [사용자 인증 조건](https://developer.apple.com/documentation/security/secaccesscontrolcreateflags/userpresence)을 붙여 연결 비밀을 저장합니다. 연결 ID는 메타데이터로 남습니다. iOS의 백그라운드 전환 시 번호를 숨기고 진행을 취소합니다. 외부 카메라와 사용자의 화면 캡처까지 통제하지 못합니다. 실물 기기에서 잠금과 복구 동작 검증이 필요합니다.
 - Windows는 계정별 DPAPI로 연결 키, 모드, 임의 ID, 시점 및 실패 정보를 암호화하여 저장합니다. 같은 사용자 권한의 다른 프로그램은 접근하거나 상태를 삭제·복구할 수 있습니다. 이전 파일 복원은 재사용 방지에 영향을 줍니다. PC가 신뢰할 수 없으면 연결을 중단하세요.
 - IWID Auth는 [Android Keystore](https://developer.android.com/privacy-and-security/keystore)에 요청과 응답 키를 분리하고, [응답 키를 사용할 때 기기 인증을 요청합니다](https://developer.android.com/reference/android/hardware/biometrics/BiometricPrompt.CryptoObject). 하드웨어 보호 수준은 기기별로 다릅니다. 휴대폰에는 별도로 연결 ID가 남습니다. 서버나 앱 자체 분석 기능은 없습니다. 앱 화면 캡처 방지 설정으로 외부 카메라 촬영까지 막을 수는 없습니다.
@@ -56,6 +56,6 @@
 
 ## 취약점 제보
 
-공개 이슈에 취약점 세부 정보나 사용자 데이터를 올리지 마세요. [GitHub 비공개 신고](https://github.com/iwidofficial-cloud/iwid-keyguard/security/advisories/new)를 우선 사용하고, 이용이 어려우면 [IWID 일반 문의](https://iwid.kr/connect/)로 프로젝트명, 버전과 안전한 회신 방법만 전해 주세요. 비밀번호, 키, 실제 거래 자료는 보내지 마세요.
+공개 이슈에 취약점 세부 정보나 사용자 데이터를 올리지 마세요. [GitHub 비공개 신고](https://github.com/iwidofficial-cloud/iwid-input-security/security/advisories/new)를 우선 사용하고, 이용이 어려우면 [IWID 일반 문의](https://iwid.kr/connect/)로 프로젝트명, 버전과 안전한 회신 방법만 전해 주세요. 비밀번호, 키, 실제 거래 자료는 보내지 마세요.
 
 **Security reports** — Please keep sensitive details out of public issues. Use GitHub private reporting when available or [contact IWID](https://iwid.kr/connect/) with the project name, version and a contact address. Do not send credentials or customer data.

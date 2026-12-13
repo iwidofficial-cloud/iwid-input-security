@@ -149,7 +149,7 @@ def build(work: Path) -> None:
         apk.write(dex / "classes.dex", "classes.dex")
         apk.write(license_text, "assets/Apache-2.0.txt")
         apk.writestr("assets/NOTICE.txt", "ZXing Core 3.5.4, ZXing authors, Apache License 2.0\n")
-    aligned = Path("../packages") / "IWID-Auth-1.4.0-unsigned.apk"
+    aligned = Path("../packages") / "IWID-Auth-1.4.1-unsigned.apk"
     run(TOOLS / ("zipalign" + SUFFIX), "-f", "-p", "4", raw, aligned)
     run(TOOLS / ("zipalign" + SUFFIX), "-c", "4", aligned)
     print("Unsigned APK built. Sign with your own Android signing key before installation.")

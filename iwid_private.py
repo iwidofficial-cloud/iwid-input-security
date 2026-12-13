@@ -12,7 +12,7 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey
 
-from iwid_keyguard import Receipt, _Ledger
+from iwid_input_security import Receipt, _Ledger
 from iwid_protocol import (
     SUITE,
     Binding,

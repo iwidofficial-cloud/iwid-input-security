@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Self
 
 from iwid_cli import EXAMPLE
-from iwid_keyguard import Binding, BoxKey, Denied, signing_key
+from iwid_input_security import Binding, BoxKey, Denied, signing_key
 from iwid_private import PrivateGuard
 
 ROOT = Path(__file__).resolve().parent

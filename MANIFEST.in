@@ -8,5 +8,5 @@ recursive-include windows *.cs *.manifest *.py *.ps1
 recursive-include android *.xml *.java *.py
 include iwid_private.py iwid_sealed.py test_private.py
 include demo.py pc.html phone.html style.css
-include keyguard.mjs pc.mjs phone.mjs
-include test_keyguard.py test_demo.py test_client.mjs test_browser.mjs verify_races.py
+include input-security.mjs keyguard.mjs pc.mjs phone.mjs
+include test_input_security.py test_demo.py test_client.mjs test_browser.mjs verify_races.py

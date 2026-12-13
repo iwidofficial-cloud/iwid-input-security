@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="kr.iwid.keyguard.auth" android:versionCode="1400" android:versionName="1.4.0">
+    package="kr.iwid.keyguard.auth" android:versionCode="1401" android:versionName="1.4.1">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />

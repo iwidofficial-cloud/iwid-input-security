@@ -1,4 +1,4 @@
-import {approvePrivate,reviewPrivate,generatePrivateDevice} from './keyguard.mjs';
+import {approvePrivate,reviewPrivate,generatePrivateDevice} from './input-security.mjs';
 const $=id=>document.getElementById(id);
 const origin=document.documentElement.dataset.parent;
 const report=state=>parent.postMessage(state,origin);

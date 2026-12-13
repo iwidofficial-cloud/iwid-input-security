@@ -4,7 +4,7 @@ using System;
 using System.Drawing.Imaging;
 using System.IO;
 
-namespace IWID.KeyGuard
+namespace IWID.InputSecurity
 {
     internal static class QrRoundTrip
     {

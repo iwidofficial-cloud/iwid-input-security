@@ -6,7 +6,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace IWID.KeyGuard
+namespace IWID.InputSecurity
 {
     [Flags]
     internal enum Signals { None = 0, Input = 1, Storage = 2, Network = 4, Context = 8 }

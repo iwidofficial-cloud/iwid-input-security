@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "iwid-keyguard"
-version = "1.4.0"
+name = "iwid-input-security"
+version = "1.4.1"
 description = "Sealed transaction requests, encrypted fields and single-use approval for one or two devices"
 requires-python = ">=3.12"
 license = "MIT"
@@ -13,14 +13,15 @@ readme = "README.md"
 dependencies = ["cryptography>=51.0.1,<52"]
 
 [project.urls]
-Source = "https://github.com/iwidofficial-cloud/iwid-keyguard"
+Source = "https://github.com/iwidofficial-cloud/iwid-input-security"
 
 [project.scripts]
+iwid-input-security = "iwid_cli:main"
 iwid-keyguard = "iwid_cli:main"
 iwid-keyboards = "iwid_watch:main"
 
 [tool.setuptools]
-py-modules = ["iwid_keyguard", "iwid_protocol", "iwid_cli", "iwid_watch", "iwid_private", "iwid_sealed"]
+py-modules = ["iwid_input_security", "iwid_keyguard", "iwid_protocol", "iwid_cli", "iwid_watch", "iwid_private", "iwid_sealed"]
 
 [tool.ruff]
 target-version = "py312"
@@ -28,4 +29,4 @@ line-length = 100
 
 [tool.pytest.ini_options]
 addopts = "-ra"
-testpaths = ["test_keyguard.py", "test_demo.py", "test_private.py", "test_privacy.py"]
+testpaths = ["test_input_security.py", "test_demo.py", "test_private.py", "test_privacy.py"]

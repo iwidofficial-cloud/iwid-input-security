@@ -7,17 +7,18 @@ from msilib import schema, sequence
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-VERSION = "1.4.0"
-PRODUCT = "{5D9B32FF-82C6-4CC9-B590-F9BD1AE7E407}"
+VERSION = "1.4.1"
+PRODUCT = "{D8136AC6-A3C1-4C7B-9A17-690614E262F7}"
+# Same upgrade family, new product and component IDs for the renamed install directory.
 UPGRADE = "{46504376-A4F5-48D1-91B9-193EBEE355BE}"
-COMPONENT = "{C70DE848-BE8E-4432-891A-3E5F73C73C18}"
+COMPONENT = "{797C3D1E-1AD4-488D-BE92-67279EBE76A9}"
 FILES = {
-    "AppExe": "IWID-KeyGuard.exe",
+    "AppExe": "IWID-Input-Security.exe",
     "QRCode": "QRCoder.dll",
     "QRLicense": "QRCoder-LICENSE.txt",
     "License": "IWID-LICENSE.txt",
 }
-NAME = f"IWID-KeyGuard-Windows-{VERSION}"
+NAME = f"IWID-Input-Security-Windows-{VERSION}"
 
 
 def dialogs(db):
@@ -25,9 +26,9 @@ def dialogs(db):
     for name, title, body, action, answer in [
         (
             "Welcome",
-            "Install IWID KeyGuard",
+            "Install IWID Input Security",
             (
-                "This installs the app for your Windows account and adds a Start menu shortcut. "
+                "Install for this Windows account and add a Start menu shortcut. "
                 "You can remove the app in Settings. No protection settings will be changed."
             ),
             "Install",
@@ -35,9 +36,9 @@ def dialogs(db):
         ),
         (
             "Done",
-            "IWID KeyGuard is installed",
+            "IWID Input Security is installed",
             (
-                "Open IWID KeyGuard in the Start menu to connect your phone. "
+                "Open IWID Input Security from the Start menu. "
                 "Review apps or pair your phone to start a keyboard connection check."
             ),
             "Finish",
@@ -46,14 +47,24 @@ def dialogs(db):
         (
             "Failed",
             "Installation was interrupted",
-            "Setup did not finish. Close KeyGuard and try again.",
+            "Setup did not finish. Close IWID Input Security and try again.",
             "Close",
             "Return",
         ),
     ]:
         ask = name == "Welcome"
         dialog = m.Dialog(
-            db, name, 50, 50, 330, 165, 3, "IWID KeyGuard", "Go", "Go", "Cancel" if ask else "Go"
+            db,
+            name,
+            50,
+            50,
+            330,
+            165,
+            3,
+            "IWID Input Security",
+            "Go",
+            "Go",
+            "Cancel" if ask else "Go",
         )
         dialog.text("Title", 18, 16, 300, 32, 3, "{\\Title}" + title)
         dialog.text("Body", 18, 54, 290, 64, 3, body)
@@ -81,7 +92,9 @@ def dialogs(db):
 def installer():
     if not m.AMD64:
         raise RuntimeError("Use a Windows x64 Python 3.12 interpreter")
-    db = m.init_database("../" + NAME + ".msi", schema, "IWID KeyGuard", PRODUCT, VERSION, "IWID")
+    db = m.init_database(
+        "../" + NAME + ".msi", schema, "IWID Input Security", PRODUCT, VERSION, "IWID"
+    )
     summary = db.GetSummaryInformation(4)
     summary.SetProperty(m.PID_PAGECOUNT, 500)
     summary.SetProperty(m.PID_WORDCOUNT, 10)
@@ -112,7 +125,7 @@ def installer():
         [
             (
                 "Installed OR NOT LATERPRODUCTS",
-                "A newer version of IWID KeyGuard is already installed.",
+                "A newer version of IWID Input Security is already installed.",
             ),
             ("Installed OR VersionNT64 >= 603", "A supported 64-bit Windows release is required."),
         ],
@@ -124,14 +137,14 @@ def installer():
             ("TARGETDIR", None, "SourceDir"),
             ("LocalAppDataFolder", "TARGETDIR", "."),
             ("LocalPrograms", "LocalAppDataFolder", "Programs"),
-            ("INSTALLDIR", "LocalPrograms", "IWIDKG|IWID KeyGuard"),
+            ("INSTALLDIR", "LocalPrograms", "IWIDIS|IWID Input Security"),
             ("ProgramMenuFolder", "TARGETDIR", "."),
         ],
     )
-    m.add_data(db, "Feature", [("Main", None, "IWID KeyGuard", None, 1, 1, "INSTALLDIR", 0)])
+    m.add_data(db, "Feature", [("Main", None, "IWID Input Security", None, 1, 1, "INSTALLDIR", 0)])
     m.add_data(db, "Component", [("App", COMPONENT, "INSTALLDIR", 260, None, "Marker")])
     m.add_data(
-        db, "Registry", [("Marker", 1, r"Software\IWID\KeyGuard", "Version", VERSION, "App")]
+        db, "Registry", [("Marker", 1, r"Software\IWID\InputSecurity", "Version", VERSION, "App")]
     )
     m.add_data(db, "FeatureComponents", [("Main", "App")])
     m.add_data(
@@ -141,11 +154,11 @@ def installer():
             (
                 "StartMenu",
                 "ProgramMenuFolder",
-                "IWIDKG|IWID KeyGuard",
+                "IWIDIS|IWID Input Security",
                 "App",
                 "[#AppExe]",
                 None,
-                "IWID KeyGuard",
+                "IWID Input Security",
                 None,
                 None,
                 None,
@@ -157,7 +170,7 @@ def installer():
     rows = []
     cabinet = []
     for i, (key, filename) in enumerate(FILES.items(), 1):
-        short = ("KG" + str(i) + Path(filename).suffix).upper()
+        short = ("IS" + str(i) + Path(filename).suffix).upper()
         rows.append(
             (
                 key,
@@ -229,4 +242,4 @@ if __name__ == "__main__":
     with ZipFile("../" + NAME + "-portable.zip", "w", ZIP_DEFLATED) as archive:
         for item in FILES.values():
             archive.write(item)
-    print("Built MSI and portable ZIP for IWID KeyGuard " + VERSION)
+    print("Built MSI and portable ZIP for IWID Input Security " + VERSION)

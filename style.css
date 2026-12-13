@@ -3,6 +3,8 @@ body{margin:0;background:#eef2f4;color:#122535;font:16px/1.55 system-ui,"Malgun 
 .layout{max-width:1010px;display:grid;grid-template-columns:1fr minmax(340px,390px);gap:clamp(32px,8vw,116px);margin:auto;padding:clamp(25px,6vh,75px) 32px;align-items:center;min-height:98vh}
 header,.line{display:flex;gap:12px;align-items:center;justify-content:space-between}
 header{font-size:18px;justify-content:flex-start;font-weight:650}
+.desk header{flex-wrap:wrap;row-gap:5px}
+.brand{white-space:nowrap;display:inline-flex;align-items:center;gap:9px}
 .logo{font-size:24px;letter-spacing:-.075em;font-weight:850}
 .tag{margin-left:auto;font-size:11px;letter-spacing:.055em;font-weight:700;color:#0a6657;background:#d7f1e8;border-radius:6px;padding:4px 8px}
 h1{font-size:clamp(30px,3.2vw,44px);line-height:1.22;letter-spacing:-.06em;margin:32px 0 12px}

@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from threading import Barrier
 
 from iwid_cli import EXAMPLE
-from iwid_keyguard import Binding, BoxKey, Denied, signing_key
+from iwid_input_security import Binding, BoxKey, Denied, signing_key
 from iwid_private import Device, PrivateGuard, approve_private, review_private
 
 

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace IWID.KeyGuard
+namespace IWID.InputSecurity
 {
     internal class Window : Form
     {
@@ -16,7 +16,7 @@ namespace IWID.KeyGuard
         protected static readonly Color Ink = Color.FromArgb(15, 43, 55);
         protected Window(int width, int height)
         {
-            Text = "IWID KeyGuard  ·  1.4.0";
+            Text = "IWID Input Security  ·  1.4.1";
             Font = new Font("Malgun Gothic", 10);
             BackColor = Color.FromArgb(243, 248, 247);
             ForeColor = Ink;
@@ -85,7 +85,7 @@ namespace IWID.KeyGuard
                 box.SetBounds(22, 89, 292, 292);
                 Controls.Add(box);
             }
-            else Line("휴대폰의 표준 인증 앱에서\nIWID KeyGuard 번호를 확인하세요.\n\n이미 사용한 번호는 다시 쓸 수 없습니다.\n새 번호가 나타날 때까지 기다리세요.",
+            else Line("휴대폰의 표준 인증 앱에서\n이 PC에 등록한 6자리 번호를 확인하세요.\n\n이미 사용한 번호는 다시 쓸 수 없습니다.\n새 번호가 나타날 때까지 기다리세요.",
                       22, 90, 292, 255);
             Line(auth ? "IWID Auth로 스캔하고 ID를 대조하세요.\n기기 인증 후 승인번호 8자리를 누르세요." :
                  "표준 인증 앱의 일회용 번호 6자리를\n오른쪽 버튼으로 입력하세요.", 22, 390, 304, 55, 9);
@@ -223,7 +223,8 @@ namespace IWID.KeyGuard
             notices = source;
             store = data;
             guard = new Protection(store.Folder);
-            Line("IWID   /   KEYGUARD                                           1.4.0", 24, 12, 466, 32);
+            Line("IWID Input Security", 24, 12, 350, 32, 13).ForeColor = Green;
+            Line("1.4.1", 380, 12, 110, 32).TextAlign = ContentAlignment.MiddleRight;
             title = Line("", 24, 52, 468, 45, 18);
             info = Line("", 24, 97, 467, 53);
             primary = ActionButton("", 24, 163, 466, 48, MainAction, true);
@@ -314,7 +315,7 @@ namespace IWID.KeyGuard
                     if (IsDisposed) return;
                     var action = subject.Held ? "차단 해제" : "실행 차단";
                     var message = subject.Held ?
-                        "KeyGuard가 추가했던 실행 제한만 지웁니다. 안전성을 다시 확인했을 때만 해제하세요." :
+                        "이 앱이 추가한 실행 제한만 지웁니다. 안전성을 다시 확인했을 때만 해제하세요." :
                         "이 파일의 새 실행을 모든 계정에서 차단합니다. 실행 중인 앱과 다른 복사본에는 적용되지 않습니다.\n" +
                         "파일을 이동하거나 수정하기 전에 이 앱에서 해제하세요.";
                     string finding = Inspector.Review(subject.Flags) ?

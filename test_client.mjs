@@ -1,4 +1,4 @@
-import {generateDevice,generatePrivateDevice,approvePrivate,reviewPrivate,approve} from './keyguard.mjs';
+import {generateDevice,generatePrivateDevice,approvePrivate,reviewPrivate,approve} from './input-security.mjs';
 import {createInterface} from 'node:readline';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -30,6 +30,12 @@ if(process.argv[2]==='bridge'){
     console.log(JSON.stringify({reply}));
   }
 }else{
+  test('the previous ES module path resolves to the same SDK',async()=>{
+    const current=await import('./input-security.mjs');
+    const previous=await import('./keyguard.mjs');
+    assert.deepEqual(Object.keys(previous),Object.keys(current));
+    for (const name of Object.keys(current)) assert.equal(previous[name],current[name]);
+  });
   test('KG2 refuses extraction of both private keys and stops on older envelopes',async()=>{
     const dev=await generatePrivateDevice();
     for(const key of [dev.privateKey,dev.inbox.privateKey]){

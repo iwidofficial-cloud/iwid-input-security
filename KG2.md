@@ -8,7 +8,7 @@ Python `PrivateGuard`와 Web Crypto `approvePrivate`는 등록한 기기만 읽�
 
 ```python
 from secrets import compare_digest, token_bytes
-from iwid_keyguard import BoxKey, signing_key
+from iwid_input_security import BoxKey, signing_key
 from iwid_private import Binding, Device, Intent, PrivateGuard, approve_private, review_private
 
 first, second = Device(), Device()
@@ -64,7 +64,7 @@ with PrivateGuard(
 ## 브라우저에서 입력받기
 
 ```js
-import {approvePrivate, reviewPrivate} from './keyguard.mjs';
+import {approvePrivate, reviewPrivate} from './input-security.mjs';
 
 export function firstApproval(packet, device, trust, binding, expected, ui) {
   return approvePrivate({

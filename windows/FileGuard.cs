@@ -8,7 +8,7 @@ using System.Security.Principal;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
-namespace IWID.KeyGuard
+namespace IWID.InputSecurity
 {
     // This file is always opened as data. No elevation or privileges are requested.
     internal sealed class FileGuard : IDisposable

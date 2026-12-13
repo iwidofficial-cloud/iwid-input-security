@@ -1,20 +1,26 @@
-# IWID KeyGuard
+# IWID Input Security
+
+아이위드 입력보안 · Windows용 실행 파일 검토 및 키보드 연결 알림
 
 **Windows에서 실행 중인 프로그램을 검토하고, 확인한 파일의 새 실행을 제한하세요. 휴대폰으로 키보드 연결 확인을 시작할 수 있습니다.**
 
-[1.4.0 릴리스](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/tag/v1.4.0) · [처음 설치하기](MOBILE.md) · [검증 결과](VALIDATION.md) · [보안 범위](SECURITY.md) · [변경 기록](CHANGELOG.md)
+[1.4.1 릴리스](https://github.com/iwidofficial-cloud/iwid-input-security/releases/tag/v1.4.1) · [처음 설치하기](MOBILE.md) · [검증 결과](VALIDATION.md) · [보안 범위](SECURITY.md) · [변경 기록](CHANGELOG.md)
 
 | 원하는 작업 | 다운로드와 안내 |
 | --- | --- |
-| 내 PC에 설치 | [Windows x64 설치 파일 · MSI](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-KeyGuard-Windows-1.4.0.msi) |
-| 압축을 풀어 실행 | [Windows 무설치 ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-KeyGuard-Windows-1.4.0-portable.zip) |
-| Android에 설치 | [IWID Auth · Android 11 이상 · APK](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-Auth-1.4.0.apk) |
-| iPhone 앱 개발 및 빌드 | [iOS 16 이상 · Xcode 프로젝트 ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-Auth-iPhone-1.4.0-Xcode.zip) · 기기 설치에는 Apple 서명이 필요합니다. |
-| 직접 확인하거나 개발 | [해시](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/SHA256SUMS.txt) · [전체 소스](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/iwid-keyguard-1.4.0.zip) · [기여하기](CONTRIBUTING.md) |
+| 내 PC에 설치 | [Windows x64 설치 파일 · MSI](https://github.com/iwidofficial-cloud/iwid-input-security/releases/download/v1.4.1/IWID-Input-Security-Windows-1.4.1.msi) |
+| 압축을 풀어 실행 | [Windows 무설치 ZIP](https://github.com/iwidofficial-cloud/iwid-input-security/releases/download/v1.4.1/IWID-Input-Security-Windows-1.4.1-portable.zip) |
+| Android에 설치 | [IWID Auth · Android 11 이상 · APK](https://github.com/iwidofficial-cloud/iwid-input-security/releases/download/v1.4.1/IWID-Auth-1.4.1.apk) |
+| iPhone 앱 개발 및 빌드 | [iOS 16 이상 · Xcode 프로젝트 ZIP](https://github.com/iwidofficial-cloud/iwid-input-security/releases/download/v1.4.1/IWID-Auth-iPhone-1.4.1-Xcode.zip) · 기기 설치에는 Apple 서명이 필요합니다. |
+| 직접 확인하거나 개발 | [해시](https://github.com/iwidofficial-cloud/iwid-input-security/releases/download/v1.4.1/SHA256SUMS.txt) · [전체 소스](https://github.com/iwidofficial-cloud/iwid-input-security/releases/download/v1.4.1/iwid-input-security-1.4.1.zip) · [기여하기](CONTRIBUTING.md) |
+
+## 기존 사용자의 업데이트
+
+1.4.1부터 제품명이 **IWID Input Security**로 바뀌었습니다. 기존 프로그램을 종료하고 새 MSI를 실행하세요. Windows 연결 정보와 실행 제한 기록은 같은 위치에서 읽습니다. 모바일 앱은 **IWID Auth**로 유지됩니다. [업데이트 안내](MOBILE.md#업데이트)
 
 ## Windows에서 바로 사용하기
 
-1. MSI를 열고 **Install**과 **Finish**를 누릅니다. 시작 메뉴에서 **IWID KeyGuard**를 엽니다. 휴대폰 연결 없이도 실행 파일을 검토하고 제한할 수 있습니다.
+1. MSI를 열고 **Install**과 **Finish**를 누릅니다. 시작 메뉴에서 **IWID Input Security**를 엽니다. 휴대폰 연결 없이도 실행 파일을 검토하고 제한할 수 있습니다.
 2. **검토 목록**에서 여러 위험 신호가 함께 관찰된 프로그램을 확인합니다. **다시 검사**는 캐시를 건너뜁니다. 파일의 용도와 출처를 확인하세요. 정상적인 단축키 도구와 접근성 앱도 표시될 수 있습니다.
 3. **EXE 차단 · 해제**에서 본인이 소유한 파일을 고릅니다. 경로와 해시를 확인하고 위험한 파일이라고 판단한 경우에만 **실행 차단**을 누릅니다. 파일을 옮기거나 수정하거나 프로그램을 제거하기 전에 같은 메뉴에서 해제할 수 있습니다.
 
@@ -42,15 +48,17 @@ Python 검증기와 Web Crypto 입력 모듈을 사용합니다. PC에서 거래
 
 ## 빠른 시작
 
+기존 저장소를 복제한 개발자는 `git remote set-url origin https://github.com/iwidofficial-cloud/iwid-input-security.git`로 원격 주소를 갱신할 수 있습니다. 새 패키지 이름은 `iwid-input-security`입니다. 이전 배포판과 일부 Python 모듈을 공유하므로 새 가상 환경에서 설치하세요. 기존 명령어와 모듈 경로는 [호환 안내](MOBILE.md#업데이트)를 참고하세요.
+
 Python 3.12와 Git으로 시작합니다. 아래 명령은 Windows PowerShell 기준입니다.
 
 ```powershell
-git clone https://github.com/iwidofficial-cloud/iwid-keyguard.git
-cd iwid-keyguard
+git clone https://github.com/iwidofficial-cloud/iwid-input-security.git
+cd iwid-input-security
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip install --no-deps .
-.\.venv\Scripts\iwid-keyguard.exe demo
+.\.venv\Scripts\iwid-input-security.exe demo
 ```
 
 macOS 또는 Linux에서는 저장소를 받은 뒤 아래 명령을 사용하세요.
@@ -60,12 +68,12 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pip install --no-deps .
-iwid-keyguard demo
+iwid-input-security demo
 ```
 
 첫 요청은 승인되고 재전송은 거절되면 `Accepted 1 synthetic operations. Duplicate refused. No payment.`가 출력됩니다. 참조 환경의 런타임 의존성은 `requirements.txt`에 버전과 배포 파일 해시를 고정했습니다. 소스 빌드에는 별도의 빌드 도구가 필요합니다.
 
-두 키를 요구하는 모의 승인은 Windows에서 `.\.venv\Scripts\iwid-keyguard.exe demo --dual`, 활성화한 가상 환경에서는 `iwid-keyguard demo --dual`로 실행합니다.
+두 키를 요구하는 모의 승인은 Windows에서 `.\.venv\Scripts\iwid-input-security.exe demo --dual`, 활성화한 가상 환경에서는 `iwid-input-security demo --dual`로 실행합니다.
 
 ## 직접 입력 시험
 
@@ -102,9 +110,9 @@ KG2는 거래 요청을 기기별로 암호화합니다. 직접 입력 시험에
 | --- | --- |
 | [iwid_private.py](iwid_private.py) | KG2 기기 등록과 해제, 기준 금액, 가명 인덱스, 일회 승인과 결과 조회 |
 | [iwid_sealed.py](iwid_sealed.py) | KG2 고정 길이 요청, 역할별 기기 서명 |
-| [iwid_keyguard.py](iwid_keyguard.py) | [KG1 호환 API](PROTOCOL.md)와 공통 SQLite 처리 |
+| [iwid_input_security.py](iwid_input_security.py) | [KG1 호환 API](PROTOCOL.md)와 공통 SQLite 처리 |
 | [iwid_protocol.py](iwid_protocol.py) | 서명 검증, HPKE 암호화, Python 기기 예제와 입력 형식 |
-| [keyguard.mjs](keyguard.mjs) | Web Crypto 키 생성, 거래 대조, 동의 뒤 입력 요청 및 암호화 |
+| [input-security.mjs](input-security.mjs) | Web Crypto 키 생성, 거래 대조, 동의 뒤 입력 요청 및 암호화 |
 | [demo.py](demo.py)와 [phone.mjs](phone.mjs) | 독립된 두 로컬 출처에서 실행하는 모의 앱 |
 | [iwid_watch.py](iwid_watch.py) | 선택형 Windows 키보드 연결·해제 알림 |
 
@@ -114,8 +122,8 @@ Windows 콘솔 알림은  `.\.venv\Scripts\iwid-keyboards.exe --check`로 등록
 
 ## English quick start
 
-IWID KeyGuard 1.4.0 reviews accessible Windows executables and can deny execution of a confirmed local file using NTFS permissions. The local scanner does not depend on Defender. It cannot guarantee keylogger detection or protect an already compromised OS. The Android APK and iPhone Xcode project implement offline approval. iOS device signing and physical phone tests remain outstanding. The separate KG2 SDK uses synthetic data for transaction approval.
+IWID Input Security 1.4.1 reviews accessible Windows executables and can deny execution of a confirmed local file using NTFS permissions. The local scanner does not depend on Defender. It cannot guarantee keylogger detection or protect an already compromised OS. The Android APK and iPhone Xcode project implement offline approval. iOS device signing and physical phone tests remain outstanding. The separate KG2 SDK uses synthetic data for transaction approval.
 
-With Python 3.12 in a fresh virtual environment, run `python -m pip install -r requirements.txt`, `python -m pip install --no-deps .` and `iwid-keyguard demo`. For the browser demo, run `npm ci --ignore-scripts`, `npm run build` and `python demo.py`. Open the printed loopback URL and enter `250000` in the simulated phone. See the [wire format](KG2.md#wire-format) and [security boundaries](SECURITY.md).
+With Python 3.12 in a fresh virtual environment, run `python -m pip install -r requirements.txt`, `python -m pip install --no-deps .` and `iwid-input-security demo`. For the browser demo, run `npm ci --ignore-scripts`, `npm run build` and `python demo.py`. Open the printed loopback URL and enter `250000` in the simulated phone. See the [wire format](KG2.md#wire-format) and [security boundaries](SECURITY.md).
 
 Copyright © 2026 IWID. [MIT License](LICENSE).

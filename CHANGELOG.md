@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 1.4.1 · 2026-12-13
+
+- IWID KeyGuard의 제품명을 **IWID Input Security(아이위드 입력보안)**로 바꿨습니다. 새 이름을 Windows 설치판과 무설치판, 시작 메뉴, 모바일 안내, 브라우저 예제에 반영했습니다.
+- 저장소와 개발 패키지 이름은 `iwid-input-security`입니다. 이전 명령어, Python 모듈과 브라우저 모듈 경로를 지원합니다.
+- 휴대폰 앱 이름은 IWID Auth로 유지합니다. 연결 정보와 차단 기록, Android 서명, 앱 식별자, 승인 규격은 이전 버전과 같습니다. [업데이트 방법](MOBILE.md#업데이트)
+
 ## 1.4.0 · 2026-12-13
 
 - Windows 실행 파일 검토, 선택한 본인 소유 EXE의 계정 공통 실행 거부, 변경 기록 확인과 해제 기능을 추가했습니다. Microsoft Defender 조회·검사 호출과 상태 의존성을 제거했습니다. 기존 백신 설정은 유지합니다.
@@ -24,4 +30,4 @@
 
 ## 0.1.0 · 2026-12-13
 
-첫 개발자 프리뷰입니다. [최초 배포본](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/tag/v0.1.0)에 KG1 필드 암호화와 단일 기기 승인, 모의 브라우저 및 Windows 콘솔 알림이 포함됩니다.
+첫 개발자 프리뷰입니다. [최초 배포본](https://github.com/iwidofficial-cloud/iwid-input-security/releases/tag/v0.1.0)에 KG1 필드 암호화와 단일 기기 승인, 모의 브라우저 및 Windows 콘솔 알림이 포함됩니다.

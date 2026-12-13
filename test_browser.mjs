@@ -46,6 +46,8 @@ try {
       await route.continue();
     });
     await page.goto(url);
+    assert.ok((await page.title()).startsWith('IWID Input Security'));
+    assert.equal((await page.locator('.desk .brand').textContent()).replace(/\s+/g,' '),'IWID Input Security');
     const phone=page.frameLocator('iframe');
     const status=async name=>page.getByText(name,{exact:true}).waitFor({state:'visible'});
     const press=async name=>phone.getByRole('button',{name,exact:true}).click();

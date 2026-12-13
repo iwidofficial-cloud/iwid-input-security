@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from iwid_cli import EXAMPLE
-from iwid_keyguard import BoxKey, Guard, signing_key
+from iwid_input_security import BoxKey, Guard, signing_key
 from iwid_private import (
     Binding,
     Denied,

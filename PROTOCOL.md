@@ -1,4 +1,4 @@
-# KeyGuard 1 연동 규격
+# IWID Input Security · KG1 연동 규격
 
 > 이 문서는 기존 연동을 위한 KG1 규격입니다. KG1의 요청 본문은 서명되어 있지만 읽을 수 있습니다. 새 프로젝트는 [KG2](KG2.md)를 사용하세요.
 
@@ -25,7 +25,7 @@
 
 ```python
 from secrets import compare_digest
-from iwid_keyguard import Binding, BoxKey, Guard, Intent, approve, public, signing_key
+from iwid_input_security import Binding, BoxKey, Guard, Intent, approve, public, signing_key
 
 device = signing_key()
 key = public(device.public_key())
@@ -61,7 +61,7 @@ with Guard(
 모듈을 앱과 함께 번들링하세요. 아래 함수의 인자는 앱이 독립적으로 관리하는 상태와 화면 콜백입니다. `generateDevice()`는 초기 등록 때 호출하고 서버로는 `device.device` 공개키만 전달합니다. `privateKey`는 추출할 수 없도록 생성합니다.
 
 ```js
-import {approve, generateDevice} from './keyguard.mjs';
+import {approve, generateDevice} from './input-security.mjs';
 
 export const newDevice = () => generateDevice();
 

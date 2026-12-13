@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// IWID KeyGuard. A visible, time-limited Windows device-change notice.
+// IWID Input Security. A visible, time-limited Windows device-change notice.
 using System;
 using System.IO;
 using System.Reflection;
@@ -7,14 +7,14 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("IWID KeyGuard")]
-[assembly: AssemblyProduct("IWID KeyGuard")]
+[assembly: AssemblyTitle("IWID Input Security")]
+[assembly: AssemblyProduct("IWID Input Security")]
 [assembly: AssemblyCompany("IWID")]
 [assembly: AssemblyCopyright("Copyright © 2026 IWID")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyFileVersion("1.4.1.0")]
 
-namespace IWID.KeyGuard
+namespace IWID.InputSecurity
 {
     internal enum Phase { Idle, Watching, Changed, Expired, Unavailable }
 
@@ -152,6 +152,7 @@ namespace IWID.KeyGuard
                         Application.EnableVisualStyles();
                         Application.SetCompatibleTextRenderingDefault(false);
                         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+                        // Keep the shared profile path for existing pairings, locks and file receipts.
                         var folder = Path.Combine(Environment.GetFolderPath(
                             Environment.SpecialFolder.LocalApplicationData), "IWID", "KeyGuard");
                         using (var store = new PhoneStore(folder))
@@ -166,8 +167,8 @@ namespace IWID.KeyGuard
                 int line;
                 if (args.Length == 1 && args[0] == "--self-test" &&
                     error is InvalidOperationException && int.TryParse(error.Message, out line)) return 100 + line;
-                if (args.Length == 0) MessageBox.Show("실행 중인 KeyGuard 창과 설치 파일을 확인하세요.",
-                    "IWID KeyGuard", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (args.Length == 0) MessageBox.Show("실행 중인 IWID Input Security 창과 설치 파일을 확인하세요.",
+                    "IWID Input Security", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return 1;
             }
         }

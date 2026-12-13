@@ -5,7 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace IWID.KeyGuard
+namespace IWID.InputSecurity
 {
     internal static class MobileTests
     {
@@ -16,7 +16,7 @@ namespace IWID.KeyGuard
 
         internal static int Run()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "KeyGuard-" + Guid.NewGuid().ToString("N"));
+            string dir = Path.Combine(Path.GetTempPath(), "IWID-Input-Security-" + Guid.NewGuid().ToString("N"));
             string path = Path.Combine(dir, "pair.v3");
             try
             {

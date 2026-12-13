@@ -1,4 +1,4 @@
-"""IWID KeyGuard v1. Strict wire format and single-field device protocol."""
+"""IWID Input Security v1. Strict wire format and single-field device protocol."""
 
 from __future__ import annotations
 

@@ -1,9 +1,9 @@
 {
-  "name": "iwid-keyguard",
+  "name": "iwid-input-security",
   "private": true,
   "type": "module",
-  "version": "1.4.0",
-  "description": "IWID KeyGuard · paired approval web client and offline fixtures",
+  "version": "1.4.1",
+  "description": "IWID Input Security · paired approval web client and offline fixtures",
   "engines": {
     "node": ">=22"
   },

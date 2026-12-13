@@ -22,12 +22,12 @@ npm ci --ignore-scripts
 npm run build
 npm test
 python verify_privacy.py
-python -m coverage run --branch --source=iwid_keyguard,iwid_protocol,iwid_private,iwid_sealed,demo -m pytest -q
+python -m coverage run --branch --source=iwid_input_security,iwid_protocol,iwid_private,iwid_sealed,demo -m pytest -q
 python -m coverage report -m
 python verify_races.py
 python -m ruff check .
 python -m ruff format --check .
-python -m mypy --strict iwid_keyguard.py iwid_protocol.py iwid_cli.py demo.py iwid_private.py iwid_sealed.py verify_races.py verify_privacy.py
+python -m mypy --strict iwid_input_security.py iwid_keyguard.py iwid_protocol.py iwid_cli.py demo.py iwid_private.py iwid_sealed.py verify_races.py verify_privacy.py
 node node_modules/playwright-core/cli.js install chromium --only-shell
 npm run test:browser
 python -m pip_audit --require-hashes -r requirements.txt

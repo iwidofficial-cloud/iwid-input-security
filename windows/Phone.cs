@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using QRCoder;
 
-namespace IWID.KeyGuard
+namespace IWID.InputSecurity
 {
     internal enum Kind : byte { Android = 1, Standard = 2 }
     internal enum Result { Accepted, Rejected, Locked, Expired, Stale }
@@ -152,8 +152,8 @@ namespace IWID.KeyGuard
                 return Codes.Render(Body + "." + (Purpose == 'P' ? Codes.Hex(profile.Key) :
                                                     Codes.RequestTag(profile.Key, Body)));
             if (Purpose != 'P') return null;
-            return Codes.Render("otpauth://totp/IWID%20KeyGuard:PC-" + Id.Substring(0,8) +
-                "?secret=" + Codes.Base32(profile.Key) + "&issuer=IWID%20KeyGuard&algorithm=SHA1&digits=6&period=30");
+            return Codes.Render("otpauth://totp/IWID%20Input%20Security:PC-" + Id.Substring(0,8) +
+                "?secret=" + Codes.Base32(profile.Key) + "&issuer=IWID%20Input%20Security&algorithm=SHA1&digits=6&period=30");
         }
 
         internal Result Verify(PhoneStore store, int number, int digits, long now, long tick)
@@ -217,6 +217,7 @@ namespace IWID.KeyGuard
         internal readonly string Folder;
         private readonly string path;
         private readonly FileStream lease;
+        // The original DPAPI context must stay stable across product renames.
         private static readonly byte[] context = Encoding.ASCII.GetBytes("IWID/KeyGuard/mobile/3");
 
         internal PhoneStore(string folder)

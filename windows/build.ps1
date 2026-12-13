@@ -11,7 +11,7 @@ if (!(Test-Path -LiteralPath $csc)) { throw 'Install a .NET SDK to build this fi
 $root = Split-Path $PSScriptRoot
 $dest = Join-Path $root 'packages/windows'
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
-$exe = Join-Path $dest 'IWID-KeyGuard.exe'
+$exe = Join-Path $dest 'IWID-Input-Security.exe'
 $dep = Join-Path $root 'build/pinned/qrcoder.1.9.0.nupkg'
 if (!(Test-Path -LiteralPath $dep)) {
     New-Item -ItemType Directory -Path (Split-Path $dep) -Force | Out-Null
@@ -52,7 +52,7 @@ if ($Interop) {
     & "$testDir\FileGuardTest.exe"
     if ($LASTEXITCODE) { throw "File control verification failed with exit code $LASTEXITCODE." }
 }
-foreach ($file in @('KeyGuard','Protection','FileGuard','Phone','Dashboard','MobileTests')) {
+foreach ($file in @('InputSecurity','Protection','FileGuard','Phone','Dashboard','MobileTests')) {
     $argsForBuild += "$PSScriptRoot\$file.cs"
 }
 & $dotnet $csc @argsForBuild

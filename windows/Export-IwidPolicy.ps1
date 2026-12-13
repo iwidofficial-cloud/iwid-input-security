@@ -65,9 +65,9 @@ if ((Get-FileHash -LiteralPath $working).Hash -ne (Get-FileHash -LiteralPath $te
     throw 'Template copy mismatch.'
 }
 Merge-CIPolicy -PolicyPaths @($working) -Rules $rules -OutputFilePath $audit | Out-Null
-Set-CIPolicyIdInfo -FilePath $audit -PolicyName 'IWID KeyGuard reviewed image' -ResetPolicyID | Out-Null
+Set-CIPolicyIdInfo -FilePath $audit -PolicyName 'IWID Input Security reviewed image' -ResetPolicyID | Out-Null
 Set-RuleOption -FilePath $audit -Option 3 | Out-Null
-Set-CIPolicyVersion -FilePath $audit -Version '1.4.0.0'
+Set-CIPolicyVersion -FilePath $audit -Version '1.4.1.0'
 [xml]$policy = Get-Content -LiteralPath $audit -Raw -Encoding UTF8
 foreach ($rule in $policy.SiPolicy.FileRules.Deny) {
     $rule.SetAttribute('FriendlyName','IWID reviewed image')
@@ -76,7 +76,7 @@ $policy.Save($audit)
 Assert-IwidRuleSet $policy $true
 Copy-Item -LiteralPath $audit -Destination $enforce
 Set-RuleOption -FilePath $enforce -Option 3 -Delete | Out-Null
-Set-CIPolicyVersion -FilePath $enforce -Version '1.4.0.1'
+Set-CIPolicyVersion -FilePath $enforce -Version '1.4.1.1'
 [xml]$second = Get-Content -LiteralPath $enforce -Raw -Encoding UTF8
 Assert-IwidRuleSet $second $false
 if ($policy.SiPolicy.PolicyID -ne $second.SiPolicy.PolicyID) { throw 'Policy identity mismatch.' }
