@@ -52,6 +52,16 @@ python android/build.py --interop
 - Android 빌드는 [ZXing Core](https://github.com/zxing/zxing)의 고정된 JAR과 Apache 2.0 라이선스를 해시로 확인합니다. Java와 Python 간 임의 벡터 128건과 Windows에서 그린 QR 3종을 검증합니다. Windows 없이 빌드할 때는 `python android/build.py`로 QR 왕복 시험을 생략할 수 있습니다. 시험 코드는 배포 APK에 포함하지 않습니다.
 - Android 결과는 미서명 APK입니다. 설치 전에 [apksigner](https://developer.android.com/tools/apksigner)로 자신의 키를 사용해 서명하고 검증하세요. 키, 암호, 실제 QR, 승인번호 또는 기기 식별자를 저장소와 로그에 기록하지 마세요. 변경판에는 독립된 애플리케이션 ID와 서명 키를 사용하세요.
 
+## iPhone 앱
+
+iOS 16 이상을 지원하는 Xcode에서 `ios/IWIDAuth.xcodeproj`를 엽니다. 시뮬레이터에서는 앱 시작과 기본 화면을 확인할 수 있습니다. 물리 기기에 설치하려면 Signing & Capabilities에서 본인의 Team과 독립된 Bundle Identifier를 설정하고 Apple의 [기기 배포 절차](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices)를 따르세요. 개인 서명 정보와 Xcode 사용자 설정을 저장소에 커밋하지 마세요.
+
+세 플랫폼의 승인 계산은 [IWID3 규격](MOBILE.md#구현-규격)을 따릅니다. GitHub macOS 작업은 임시 벡터를 파이프로 Swift 프로그램에 전달해 검사합니다. 실물 환경에서는 시험용 PC로 최초 등록, 인증 취소와 재시도, 만료, 회전과 백그라운드 전환, 카메라 권한 거절, 연결 해제, 재등록을 확인하세요. QR, 번호와 기기 식별자는 시험 결과에 남기지 마세요.
+
+## Windows 실행 제한 시험
+
+`.\windows\build.ps1 -Interop`은 현재 계정 아래에 임시 시험 폴더를 만들고 아무 작업 없이 끝나는 시험용 EXE를 직접 컴파일합니다. 파일 한 개만 차단하고 실행 거부와 원래 권한 복원을 확인합니다. 결과물에 시험 EXE를 포함하지 않습니다. 조직용 정책 생성기는 Windows PowerShell 5.1과 ConfigCI를 사용하는 별도 도구입니다. [설치 가이드](MOBILE.md#관리자용-정책)를 참고하세요.
+
 ## 변경을 제안할 때
 
 - 해결하려는 사용 사례와 신뢰할 수 있는 데이터 출처를 짧게 설명하세요. 실제 고객 정보와 비밀키를 포함하지 마세요.

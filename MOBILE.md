@@ -1,53 +1,64 @@
-# IWID KeyGuard와 IWID Auth 사용 가이드
+# IWID KeyGuard 1.4.0 설치와 사용
 
-이 공개 시험판은 내 PC 한 대와 휴대폰 한 대를 연결합니다. 연결 후에는 사용자가 승인한 5분 동안 키보드의 추가와 제거를 확인합니다. 인터넷이나 IWID 계정은 필요하지 않습니다. Windows 보안 업데이트와 Defender가 자체 정책에 따라 수행하는 통신은 별개입니다.
-
-## 설치하기
+지원 중인 Windows x64와 .NET Framework 4.8이 필요합니다. 파일 검사와 차단은 휴대폰 연결 없이도 쓸 수 있습니다. 휴대폰 승인에는 인터넷이나 IWID 계정이 필요하지 않습니다. 기존 백신은 계속 사용하세요.
 
 | 기기 | 준비와 설치 |
 | --- | --- |
-| Windows | 지원 중인 x64 Windows, .NET Framework 4.8, 활성 Microsoft Defender가 필요합니다. [설치 파일](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/IWID-KeyGuard-Windows-0.3.0.msi)을 열고 **Install**과 **Finish**를 누릅니다. 시작 메뉴의 IWID KeyGuard로 실행합니다. 설치 시 관리자 권한을 요구하지 않도록 구성했습니다. |
-| 무설치 PC | [ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/IWID-KeyGuard-Windows-0.3.0-portable.zip)의 전체 내용을 새 폴더에 풀고 `IWID-KeyGuard.exe`를 실행하세요. DLL과 라이선스 파일을 함께 두세요. 기존 0.2 실행 파일은 종료하세요. |
-| Android | [IWID Auth APK](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/IWID-Auth-0.3.0.apk)는 화면 잠금과 후면 카메라가 있는 Android 11 이상을 대상으로 합니다. Android의 패키지 설치 화면에서 앱 이름을 확인하세요. 앱 실행 후 카메라 권한은 스캔할 때만 필요합니다. 인터넷, 주소록, 문자, 접근성 서비스 권한을 요청하지 않습니다. |
-| iPhone | 표준 TOTP 인증 앱에서 PC의 **표준 인증 앱 연결** QR을 읽습니다. 이번 릴리스에는 iOS용 자체 앱이 없습니다. 다른 서비스의 QR이나 인증번호를 입력하지 마세요. |
+| Windows | [MSI](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-KeyGuard-Windows-1.4.0.msi)를 열고 **Install**과 **Finish**를 누릅니다. 시작 메뉴에서 IWID KeyGuard를 실행합니다. 현재 사용자 계정에 설치됩니다. 업데이트 전 이전 버전을 종료하세요. |
+| 무설치 PC | [ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-KeyGuard-Windows-1.4.0-portable.zip) 전체를 새 폴더에 풀고 `IWID-KeyGuard.exe`를 실행합니다. DLL과 라이선스를 함께 두세요. |
+| Android | [IWID Auth](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-Auth-1.4.0.apk)는 화면 잠금과 후면 카메라가 있는 Android 11 이상을 대상으로 합니다. 카메라 권한은 QR 스캔에 사용합니다. 인터넷·문자·연락처·접근성 서비스 권한을 요청하지 않습니다. |
+| iPhone | iOS 16 이상용 [Xcode 프로젝트](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-Auth-iPhone-1.4.0-Xcode.zip)는 빌드용 소스입니다. Mac과 [Apple 기기 서명](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices)이 필요합니다. 서명 환경이 없으면 기존 표준 TOTP 앱을 사용할 수 있습니다. |
 
 Windows 설치본과 프로그램은 Authenticode 미서명입니다. Android 파일은 Google Play 등록본이 아니며 IWID 전용 인증서로 직접 서명했습니다. 설치가 차단되면 진행을 멈추세요. SmartScreen·Play Protect·조직 정책을 끄지 마세요. 기기에서 설치 출처를 허용한 경우 설치 후 해당 출처의 설치 권한을 다시 꺼 두세요.
 
-[SHA256SUMS.txt](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/SHA256SUMS.txt)의 파일명과 SHA-256 값이 일치하는지 확인하세요. 해시는 파일 변경 여부를 확인하는 데 쓰입니다. 같은 배포처에 있는 해시만으로 게시자 신원을 검증할 수는 없습니다.
+[SHA256SUMS.txt](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/SHA256SUMS.txt)의 파일명과 SHA-256 값이 일치하는지 확인하세요. 해시는 파일 변경 여부를 확인하는 데 쓰입니다. 같은 배포처에 있는 해시만으로 게시자 신원을 검증할 수는 없습니다.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\IWID-KeyGuard-Windows-0.3.0.msi
-Get-FileHash -Algorithm SHA256 .\IWID-Auth-0.3.0.apk
+Get-FileHash -Algorithm SHA256 .\IWID-KeyGuard-Windows-1.4.0.msi
+Get-FileHash -Algorithm SHA256 .\IWID-Auth-1.4.0.apk
 ```
 
-Android 패키지는 `kr.iwid.keyguard.auth`입니다. [apksigner](https://developer.android.com/tools/apksigner)로 `apksigner verify --verbose --print-certs IWID-Auth-0.3.0.apk`를 실행할 수 있습니다. 서명 인증서 SHA-256은 `8829bd02f9f408e3ffc058685cc4ef5fd2d69a06554e86e95bcae0174e60e5a8`입니다.
+Android 패키지는 `kr.iwid.keyguard.auth`입니다. [apksigner](https://developer.android.com/tools/apksigner)로 `apksigner verify --verbose --print-certs IWID-Auth-1.4.0.apk`를 실행할 수 있습니다. 서명 인증서 SHA-256은 `8829bd02f9f408e3ffc058685cc4ef5fd2d69a06554e86e95bcae0174e60e5a8`입니다.
 
 ## 처음 연결할 때
 
-1. 기존 키보드가 의도한 장치인지 직접 확인합니다. 내 PC에서 KeyGuard를 실행하고 Defender 상태가 확인될 때까지 기다립니다.
+1. 기존 키보드가 의도한 장치인지 직접 확인합니다. 내 PC에서 KeyGuard를 실행하고 실행 파일 검사가 끝날 때까지 기다립니다.
 2. **IWID Auth 연결**을 누르고 휴대폰의 **연결 QR 스캔**으로 화면을 읽습니다. 두 기기의 연결 ID를 대조합니다. 다른 사람이 보낸 QR이나 원격 지원 중 표시된 QR은 사용하지 마세요. 등록 QR은 연결 비밀키를 포함합니다.
 3. **새 PC 연결**이 맞으면 **기기 인증으로 승인**을 누릅니다. 지문 등 강한 생체 인증 또는 기기 잠금으로 확인합니다. 휴대폰의 8자리를 PC 화면의 숫자 버튼으로 누르고 **확인**을 선택합니다. 유효시간은 PC에서 QR을 만든 시점부터 2분입니다.
 4. 확인 중에 **변경 알림 시험**을 누르면 경고가 유지됩니다. 장치 및 보호 상태를 점검한 후 대기로 돌아갑니다. 다음에는 **휴대폰으로 확인 시작**으로 새 QR을 읽으세요. 등록 QR을 다시 쓰지 않습니다.
 
 표준 앱은 최초 연결 때만 QR이 나타납니다. 30초마다 바뀌는 6자리를 사용하세요. 새 번호가 나올 때까지 기다려야 할 수 있습니다. 이 방식은 요청 종류를 구분하지 못하므로 번호를 다른 사람에게 알려주지 마세요.
 
-## 확인 중과 검사
+## 실행 파일 검사와 차단
 
-- Windows의 실제 위협 탐지와 차단은 [Microsoft Defender 실시간 보호](https://learn.microsoft.com/en-us/defender-endpoint/configure-real-time-protection-microsoft-defender-antivirus)가 담당합니다. 앱이 시작되기 전부터 연결된 키보드나 이미 감염된 PC의 안전성을 판정하지 않습니다.
-- 연결·해제 신호, 잠금 및 세션 전환, 절전, 5초를 넘는 감시 공백, 보호 상태 상실 시 진행 중인 확인이 중단됩니다. 사용 중인 앱에 대한 입력 자체는 계속 가능합니다. 알림이 뜨면 입력을 멈추고 Windows 보안에서 원인을 먼저 확인하세요.
-- **빠른 검사**와 **전체 검사**는 사용자가 확인한 후 [Defender 검사 도구](https://learn.microsoft.com/en-us/defender-endpoint/command-line-arguments-microsoft-defender-antivirus)를 호출합니다. Windows 관리자 동의 창이 나타날 수 있습니다. 컴퓨터의 정책에 따라 파일이 격리될 수 있습니다. 최종 결과는 Windows 보안의 보호 기록에서 확인하세요. 앱을 닫아도 검사가 계속될 수 있습니다.
-- KeyGuard는 다른 프로그램을 종료하거나 키를 가로채지 않습니다. 키로거 전용 커널 드라이버, 자동 백그라운드 서비스, 다른 앱의 로그인 잠금 기능은 없습니다. 5분 확인이 종료된 뒤에는 Windows의 기존 보호 설정이 유지됩니다.
+- 매 검사 후 약 15초 뒤 로컬에서 실행 중인 앱을 다시 확인합니다. 접근할 수 있는 고정 NTFS 디스크의 최대 256 MiB EXE를 대상으로 합니다. 보호된 프로세스나 잠긴 파일은 건너뜁니다. 정상 앱도 입력 관찰, 현재 창 확인, 저장 또는 통신 기능을 함께 사용할 수 있습니다.
+- **검토 목록**은 추가 확인이 필요한 경로를 보여 줍니다. **EXE 차단 · 해제**로 직접 파일을 선택할 수도 있습니다. 내 사용자 폴더 아래의 본인 소유 단일 파일만 변경할 수 있습니다. AppData, 실행 중인 KeyGuard의 폴더와 그 아래, 시스템 파일과 다중 하드링크는 제외합니다. 네트워크 공유와 이동식 디스크에는 적용되지 않습니다.
+- **실행 차단**은 파일의 명시적 실행 거부 규칙을 추가합니다. 다른 사용자를 포함해 이 파일의 새 실행을 막습니다. 파일 내용은 지우지 않습니다. 이미 실행 중이면 제한이 적용되더라도 현재 프로세스는 계속 동작할 수 있습니다. 같은 프로그램을 다른 경로로 복사하면 별개의 파일입니다.
+- **차단 해제**에는 같은 Windows 계정, 같은 파일, 변경되지 않은 내용·권한과 로컬 기록이 필요합니다. 변경·이동·재설치 전 해제하세요. 정상 해제에 실패했다면 유지된 제한을 임의로 덮어쓰지 말고 관리자에게 원래 파일과 권한을 확인받으세요.
+- 키보드 연결 변화, 잠금·절전, 5초를 넘는 감시 공백, 검토 대상 추가, 차단한 파일과 동일한 실행 파일 확인, 45초 이상 오래된 검사 결과는 확인 세션 중단 사유입니다. 다른 앱의 입력은 중단시키지 않습니다.
+
+## 관리자용 정책
+
+여러 경로의 동일한 프로그램에 정책이 필요하면 전체 소스 ZIP의 `windows/Export-IwidPolicy.ps1`을 검토하세요. 조직에서 허용하는 Windows PowerShell 5.1과 ConfigCI 모듈이 필요합니다. 권한 또는 실행 정책이 허용하지 않으면 진행을 멈추세요. 다음 명령은 검토가 끝난 시험 파일과 사용자가 별도로 확인한 SHA-256을 입력받습니다.
+
+```powershell
+$file = Read-Host 'Reviewed EXE path'
+$hash = Read-Host 'Reviewed SHA-256'
+.\windows\Export-IwidPolicy.ps1 -File $file -ExpectedSha256 $hash -OutputFolder .\review-policy
+```
+
+새 폴더에 Windows 기본 템플릿 사본과 감사용·적용용 XML 및 CIP를 생성합니다. 이 도구는 정책을 설치하지 않습니다. 생성물은 내부 검토용으로 관리하세요. 정책은 Windows가 계산한 실행 이미지 해시로 일치 여부를 판단합니다. 변경된 다른 이미지에는 별도 검토가 필요합니다. 기존 정책에 규칙을 자동 병합하지 않습니다. [Microsoft의 독립 차단 정책 지침](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/create-appcontrol-deny-policy)에 따라 별도의 시험 장치에서 감사 이벤트와 복구 절차부터 확인하세요. 실제 정책 강제 적용은 이 프로젝트의 자동 시험에 포함되지 않습니다.
 
 ## 문제가 생겼을 때
 
 | 상황 | 할 일 |
 | --- | --- |
-| 확인 버튼이 비활성화됨 | **Windows 보안 열기**에서 실시간 보호, 보안 업데이트, 활성 위협을 확인하세요. 관리자 정책이나 다른 백신 때문에 Defender가 수동 모드이거나 조회할 수 없으면 확인을 시작할 수 없습니다. 기존 보안을 임의로 끄지 마세요. |
+| 확인 버튼이 비활성화됨 | 실행 파일 검사 결과, 차단 기록과 일치한 프로그램, 연결 파일의 상태를 확인하세요. 검사를 진행 중이면 잠시 기다리세요. |
 | QR이 만료됨 | 두 기기의 자동 날짜·시간을 켜고 새 요청을 만드세요. 연결에 성공하기 전 휴대폰에만 등록이 남았다면 앱의 **이 휴대폰의 연결 지우기**로 초기화하고 다시 시작하세요. |
 | 승인번호 오류 | 숫자의 앞자리 0까지 확인하세요. 등록된 연결은 5회 연속 실패하면 60초 동안 잠깁니다. 새 QR을 만들고 다시 시도하세요. 승인번호와 QR을 고객 지원이나 다른 사람에게 보내지 마세요. |
 | 연결을 끊거나 기기를 교체함 | PC에서 먼저 **휴대폰 연결 해제**를 누르고 휴대폰에서 해제 요청을 확인하세요. PC에서 완료된 뒤 휴대폰의 연결도 지웁니다. 앱 삭제 전에 해제하세요. |
 | 휴대폰 분실 또는 연결 파일 손상 | 이 도구의 확인은 로컬 세션에만 적용됩니다. 정상 해제가 불가능하면 KeyGuard를 종료하고 Windows 계정의 신뢰성을 확인한 후 `%LOCALAPPDATA%\IWID\KeyGuard`의 `pair.v3` 파일만 제거하여 새로 연결할 수 있습니다. 이전 키는 복구되지 않습니다. 해당 Windows 계정에 접근 가능한 사람도 이 작업을 할 수 있습니다. |
-| 제거 | 연결을 해제한 뒤 Windows 설정의 설치된 앱에서 IWID KeyGuard를 제거합니다. 무설치판은 실행을 종료한 다음 압축을 푼 폴더를 삭제합니다. 설치본과 무설치판이 공유하는 계정별 연결 정보는 프로그램 제거만으로 삭제되지 않습니다. |
+| 제거 | 필요한 파일 차단과 휴대폰 연결을 해제한 뒤 Windows 설정의 설치된 앱에서 IWID KeyGuard를 제거합니다. 무설치판은 실행을 종료한 다음 압축을 푼 폴더를 삭제합니다. 설치본과 무설치판이 공유하는 계정별 연결 정보는 프로그램 제거만으로 삭제되지 않습니다. |
 
 ## 구현 규격
 

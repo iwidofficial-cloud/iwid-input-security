@@ -57,7 +57,14 @@ try {
 $out = (New-Item -ItemType Directory -Path $OutputFolder).FullName
 $audit = Join-Path $out 'Audit.xml'
 $enforce = Join-Path $out 'Enforce.xml'
-Merge-CIPolicy -PolicyPaths $template -Rules $rules -OutputFilePath $audit | Out-Null
+# ConfigCI can request a writable handle to each input. Never open the Windows
+# template for modification. Only merge a disposable byte-for-byte copy.
+$working = Join-Path $out 'BaseTemplate.xml'
+[IO.File]::WriteAllBytes($working, [IO.File]::ReadAllBytes($template))
+if ((Get-FileHash -LiteralPath $working).Hash -ne (Get-FileHash -LiteralPath $template).Hash) {
+    throw 'Template copy mismatch.'
+}
+Merge-CIPolicy -PolicyPaths @($working) -Rules $rules -OutputFilePath $audit | Out-Null
 Set-CIPolicyIdInfo -FilePath $audit -PolicyName 'IWID KeyGuard reviewed image' -ResetPolicyID | Out-Null
 Set-RuleOption -FilePath $audit -Option 3 | Out-Null
 Set-CIPolicyVersion -FilePath $audit -Version '1.4.0.0'

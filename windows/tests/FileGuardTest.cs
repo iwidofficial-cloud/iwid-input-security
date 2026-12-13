@@ -50,6 +50,17 @@ namespace IWID.KeyGuard
                 try { Run(path); }
                 catch (Win32Exception ex) { denied = ex.NativeErrorCode == 5; }
                 if (!denied || Run(second) != 37) return 13;
+                var journal = Directory.GetFiles(dir, "*.hold")[0];
+                var original = File.ReadAllBytes(journal);
+                bool tamperBlocked = false;
+                try
+                {
+                    File.WriteAllBytes(journal, new byte[] { 3, 2, 1 });
+                    try { using (new FileGuard(path, dir)) { } }
+                    catch (System.Security.Cryptography.CryptographicException) { tamperBlocked = true; }
+                    if (!tamperBlocked) return 17;
+                }
+                finally { File.WriteAllBytes(journal, original); }
                 using (var blocked = new FileGuard(path, dir))
                 {
                     if (!blocked.Held) return 14;

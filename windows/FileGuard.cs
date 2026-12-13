@@ -94,7 +94,7 @@ namespace IWID.KeyGuard
                 opened = Fingerprint(acl);
                 Flags = Inspector.Analyze(file);
                 Hash = Inspector.Digest(file);
-                receipt = Path.Combine(storage, Hash + "-" + identity + ".hold");
+                receipt = Path.Combine(storage, Hash + "-" + file.Length.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-" + identity + ".hold");
                 entropy = Encoding.ASCII.GetBytes("IWID/hold/v1/" + identity + "/" + Hash);
                 Held = Denied(acl);
                 if (Held && ReadRecord()[1] != opened) throw new InvalidDataException();

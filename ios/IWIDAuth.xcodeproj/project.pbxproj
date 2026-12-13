@@ -4,6 +4,8 @@
     classes = {};
     objectVersion = 56;
     objects = {
+        A14400000000000000000055 = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+        A14400000000000000000065 = { isa = PBXBuildFile; fileRef = A14400000000000000000055; };
         A14400000000000000000051 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		A14400000000000000000061 = { isa = PBXBuildFile; fileRef = A14400000000000000000051; };
 		A14400000000000000000052 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Request.swift; sourceTree = "<group>"; };
@@ -42,13 +44,14 @@
         A14400000000000000000005 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IWIDAuth.app; sourceTree = BUILT_PRODUCTS_DIR; };
         A14400000000000000000006 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A14400000000000000000061,A14400000000000000000062,A14400000000000000000063,A14400000000000000000064,); runOnlyForDeploymentPostprocessing = 0; };
         A14400000000000000000007 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-        A14400000000000000000008 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-        A14400000000000000000009 = { isa = PBXGroup; children = (A14400000000000000000051,A14400000000000000000052,A14400000000000000000053,A14400000000000000000054,); path = IWIDAuth; sourceTree = "<group>"; };
+        A14400000000000000000008 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A14400000000000000000065,); runOnlyForDeploymentPostprocessing = 0; };
+        A14400000000000000000009 = { isa = PBXGroup; children = (A14400000000000000000051,A14400000000000000000052,A14400000000000000000053,A14400000000000000000054,A14400000000000000000055,); path = IWIDAuth; sourceTree = "<group>"; };
         A14400000000000000000010 = { isa = XCConfigurationList; buildConfigurations = (A14400000000000000000012,A14400000000000000000013,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
         A14400000000000000000011 = { isa = XCConfigurationList; buildConfigurations = (A14400000000000000000014,A14400000000000000000015,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
         A14400000000000000000012 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; CLANG_ENABLE_MODULES = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
         A14400000000000000000013 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; CLANG_ENABLE_MODULES = YES; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O"; }; name = Release; };
         A14400000000000000000014 = { isa = XCBuildConfiguration; buildSettings = {
+            ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
             CODE_SIGN_STYLE = Automatic;
             CURRENT_PROJECT_VERSION = 1400;
             GENERATE_INFOPLIST_FILE = YES;
@@ -68,6 +71,7 @@
             TARGETED_DEVICE_FAMILY = 1;
         }; name = Debug; };
         A14400000000000000000015 = { isa = XCBuildConfiguration; buildSettings = {
+            ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
             CODE_SIGN_STYLE = Automatic;
             CURRENT_PROJECT_VERSION = 1400;
             GENERATE_INFOPLIST_FILE = YES;

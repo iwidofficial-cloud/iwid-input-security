@@ -1,28 +1,36 @@
 # IWID KeyGuard
 
-**Windows의 키보드 연결 변화를 확인하고, 내 휴대폰으로 5분 확인을 시작하세요.**
+**Windows에서 실행 중인 프로그램을 검토하고, 확인한 파일의 새 실행을 제한하세요. 휴대폰으로 키보드 연결 확인을 시작할 수 있습니다.**
 
-[0.3.0 공개 시험판](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/tag/v0.3.0) · [설치와 문제 해결](MOBILE.md) · [검증 기록](VALIDATION.md) · [변경 기록](CHANGELOG.md) · [자동 검증](https://github.com/iwidofficial-cloud/iwid-keyguard/actions/workflows/verify.yml)
+[1.4.0 릴리스](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/tag/v1.4.0) · [처음 설치하기](MOBILE.md) · [검증 결과](VALIDATION.md) · [보안 범위](SECURITY.md) · [변경 기록](CHANGELOG.md)
 
 | 원하는 작업 | 다운로드와 안내 |
 | --- | --- |
-| 내 PC에 설치 | [Windows x64 설치 파일 · MSI](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/IWID-KeyGuard-Windows-0.3.0.msi) |
-| 내 휴대폰에 설치 | [IWID Auth · Android 11 이상 · APK](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/IWID-Auth-0.3.0.apk) |
-| 압축을 풀어 실행 | [Windows 무설치 ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/IWID-KeyGuard-Windows-0.3.0-portable.zip) |
-| 직접 확인하거나 개발 | [파일 해시](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/SHA256SUMS.txt) · [전체 소스 ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v0.3.0/iwid-keyguard-0.3.0.zip) · [기여하기](CONTRIBUTING.md) |
+| 내 PC에 설치 | [Windows x64 설치 파일 · MSI](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-KeyGuard-Windows-1.4.0.msi) |
+| 압축을 풀어 실행 | [Windows 무설치 ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-KeyGuard-Windows-1.4.0-portable.zip) |
+| Android에 설치 | [IWID Auth · Android 11 이상 · APK](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-Auth-1.4.0.apk) |
+| iPhone 앱 개발 및 빌드 | [iOS 16 이상 · Xcode 프로젝트 ZIP](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/IWID-Auth-iPhone-1.4.0-Xcode.zip) · 기기 설치에는 Apple 서명이 필요합니다. |
+| 직접 확인하거나 개발 | [해시](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/SHA256SUMS.txt) · [전체 소스](https://github.com/iwidofficial-cloud/iwid-keyguard/releases/download/v1.4.0/iwid-keyguard-1.4.0.zip) · [기여하기](CONTRIBUTING.md) |
 
-**보호 범위**
-PC 전체에서 알려진 악성 프로그램을 탐지하고 차단하는 주체는 Microsoft Defender입니다. KeyGuard는 이 보호 상태와 키보드 연결 변화를 확인하며 빠른 검사와 전체 검사를 시작할 수 있습니다. 다른 앱의 키 입력을 가로채지 않습니다. 미탐지 악성 코드, 감염된 OS, 하드웨어 키로거까지 차단할 수는 없습니다. 확인 중인 5분은 안전 보증 시간이 아닙니다.
+## Windows에서 바로 사용하기
 
-## PC와 휴대폰 연결
+1. MSI를 열고 **Install**과 **Finish**를 누릅니다. 시작 메뉴에서 **IWID KeyGuard**를 엽니다. 휴대폰 연결 없이도 실행 파일을 검토하고 제한할 수 있습니다.
+2. **검토 목록**에서 여러 위험 신호가 함께 관찰된 프로그램을 확인합니다. **다시 검사**는 캐시를 건너뜁니다. 파일의 용도와 출처를 확인하세요. 정상적인 단축키 도구와 접근성 앱도 표시될 수 있습니다.
+3. **EXE 차단 · 해제**에서 본인이 소유한 파일을 고릅니다. 경로와 해시를 확인하고 위험한 파일이라고 판단한 경우에만 **실행 차단**을 누릅니다. 파일을 옮기거나 수정하거나 프로그램을 제거하기 전에 같은 메뉴에서 해제할 수 있습니다.
 
-1. 지원 중인 Windows x64에서 MSI를 열고 **Install**과 **Finish**를 차례로 누릅니다. 시작 메뉴에서 **IWID KeyGuard**를 엽니다. Defender 실시간 보호와 동작 감시가 필요합니다.
-2. 화면 잠금이 설정된 Android에 **IWID Auth**를 설치합니다. Windows에서 **IWID Auth 연결**을 누르고, 휴대폰에서 **연결 QR 스캔**을 선택합니다. 등록 QR에는 비밀키가 들어 있습니다. 공유하거나 캡처하지 마세요.
-3. 두 화면의 연결 ID와 요청을 대조하고 휴대폰에서 기기 잠금이나 생체 인증으로 승인합니다. **8자리**가 보이면 PC의 KeyGuard 숫자 버튼으로 입력합니다. 이후 확인을 시작할 때마다 새 요청 QR을 스캔합니다.
-4. iPhone은 **표준 인증 앱 연결**에서 시간 기반 일회용 번호를 지원하는 앱을 이용합니다. 이 경로는 **6자리** 번호만 사용하며 요청별 승인과 IWID Auth 전용 앱은 Android에 제공됩니다.
-5. **변경 알림 시험**을 눌러 경고가 유지되는지 확인합니다. 모르는 장치가 나타나거나 보호가 중단되면 입력을 멈추고 Windows 보안과 연결된 장치를 확인하세요.
+**어디까지 보호하나요?**
+IWID의 로컬 검사는 Defender 설치 여부와 관계없이 동작합니다. 파일별 차단은 Windows의 NTFS 권한으로 모든 계정에 해당 파일의 새 실행을 제한합니다. 실행 중인 프로세스를 종료하거나 다른 파일까지 자동으로 막지 않습니다. 관리자는 [별도 App Control 정책](MOBILE.md#관리자용-정책)을 만들어 동일한 이미지의 실행 규칙을 배포할 수 있습니다. 앱이 기존 보안 설정을 끄거나 PC 전체 정책을 자동 적용하지 않습니다.
 
-Windows 배포본에는 Authenticode 서명이 없습니다. Android APK는 IWID 전용 키로 서명한 직접 배포판입니다. 설치 전 [서명과 해시 확인 방법](MOBILE.md)을 확인하세요. 운영체제가 설치를 막으면 보안 정책을 해제하지 마세요. 실물 휴대폰 조합과 실제 위협 차단률은 검증하지 않았습니다.
+모든 키로거를 식별하거나 다른 앱의 입력을 보호한다고 보장할 수 없습니다. 파일 검사 결과와 승인번호는 안전 인증이 아닙니다. Windows 프로그램과 MSI에는 Authenticode 서명이 없습니다. 보안 정책이 설치를 차단하면 진행을 멈추세요.
+
+## 휴대폰으로 확인 시작
+
+1. 후면 카메라와 화면 잠금이 설정된 휴대폰에 IWID Auth를 준비합니다. Android는 직접 배포용 APK입니다. iPhone은 현재 Xcode 소스와 시뮬레이터 검증을 제공합니다. App Store, TestFlight와 서명된 IPA 배포는 준비되지 않았습니다. iPhone에서 바로 사용하려면 **표준 인증 앱 연결**과 호환 TOTP 앱을 사용하세요.
+2. PC에서 **IWID Auth 연결**을 누르고 휴대폰으로 등록 QR을 스캔합니다. 등록 QR에는 비밀키가 포함됩니다. 촬영하거나 공유하지 마세요.
+3. 두 화면의 연결 ID와 요청 종류를 대조합니다. 기기 인증 후 나타나는 8자리를 PC의 숫자 버튼으로 입력합니다. 표준 앱은 6자리를 사용하며 요청 종류를 구분하지 못합니다.
+4. 5분 동안 키보드 연결과 해제, 검사 중단, 새 검토 항목을 확인합니다. **변경 알림 시험**을 누르면 경고를 확인할 수 있습니다. 경고가 뜨면 입력을 멈추고 원인을 확인하세요.
+
+실물 휴대폰에서의 카메라 판독과 생체 인증은 아직 검증하지 못했습니다. [현재 시험 범위](VALIDATION.md)를 확인하세요.
 
 ## 개발자용 거래 승인 예제
 
@@ -106,7 +114,7 @@ Windows 콘솔 알림은  `.\.venv\Scripts\iwid-keyboards.exe --check`로 등록
 
 ## English quick start
 
-IWID KeyGuard is a developer preview for sealed requests, encrypted input and single-use approvals. KG2 can require two distinct registered key pairs based on amount plus fee. The unsigned Windows installer adds a Defender status check, user-initiated scans and phone-confirmed keyboard connection monitoring. System-wide malware protection depends on Defender detection. The Android app uses offline QR requests. Standard TOTP is an optional fallback without request binding. See [setup and limitations](MOBILE.md). The separate SDK pairs a Python verifier with a Web Crypto client. Use synthetic data only. The local demo simulates two roles on one machine. Enrollment, trusted device isolation, login and payment execution belong to the integrating application.
+IWID KeyGuard 1.4.0 reviews accessible Windows executables and can deny execution of a confirmed local file using NTFS permissions. The local scanner does not depend on Defender. It cannot guarantee keylogger detection or protect an already compromised OS. The Android APK and iPhone Xcode project implement offline approval. iOS device signing and physical phone tests remain outstanding. The separate KG2 SDK uses synthetic data for transaction approval.
 
 With Python 3.12 in a fresh virtual environment, run `python -m pip install -r requirements.txt`, `python -m pip install --no-deps .` and `iwid-keyguard demo`. For the browser demo, run `npm ci --ignore-scripts`, `npm run build` and `python demo.py`. Open the printed loopback URL and enter `250000` in the simulated phone. See the [wire format](KG2.md#wire-format) and [security boundaries](SECURITY.md).
 

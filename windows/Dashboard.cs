@@ -270,6 +270,8 @@ namespace IWID.KeyGuard
             try { result = await Task.Run(() => guard.Snapshot(force)); }
             catch (Exception) { }
             if (IsDisposed) return;
+            if ((session.State == Phase.Watching || dialog != null) &&
+                (result == null || result.NewConcern(report))) notices.Signal();
             sample = started;
             report = result;
             reading = false;
@@ -417,7 +419,7 @@ namespace IWID.KeyGuard
                 !notices.Listening ? "장치 알림 사용 불가" :
                 session.State == Phase.Expired ? "확인 시간이 끝났습니다" : "키보드 연결 확인";
             title.ForeColor = alert ? Red : Ink;
-            info.Text = alert ? "장치 변경, 검사 중단 또는 경고 신호가 있었습니다.\n상태를 확인한 뒤 새 요청을 시작하세요." :
+            info.Text = alert ? "장치 변경, 검사 중단 또는 새 검토 항목이 있습니다.\n상태를 확인한 뒤 새 요청을 시작하세요." :
                 watch ? "키보드의 연결과 해제를 확인하고 있습니다.\n다른 앱에서 입력하는 내용은 보호 대상에 포함되지 않습니다." :
                 "현재 연결된 키보드를 먼저 확인하세요.\n휴대폰 승인 후 5분 동안 연결 변화를 알려 드립니다.";
             primary.Text = alert ? "확인 후 대기로 돌아가기" : watch ? "이번 확인 종료" :

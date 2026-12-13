@@ -22,6 +22,11 @@ namespace IWID.KeyGuard
             {
                 var report = new Report { Inspected = 1 };
                 Check(!Protection.Fresh(report, 0, 45000) && Protection.Fresh(report, 1, 45000));
+                var current = new Report { Inspected = 1 };
+                current.Review.Add("trial.exe");
+                Check(current.NewConcern(report));
+                report.Review.Add("TRIAL.exe");
+                Check(!current.NewConcern(report));
                 report.Known = true;
                 Check(!Protection.Fresh(report, 0, 1) && !Protection.Fresh(null, 0, 1));
                 Check(!Inspector.Review(Signals.Input) && !Inspector.Review(Signals.Context | Signals.Network));

@@ -3,7 +3,7 @@ include README.md SECURITY.md PROTOCOL.md VALIDATION.md CONTRIBUTING.md LICENSE
 include package.json package-lock.json requirements.txt requirements-dev.txt
 include .github/workflows/verify.yml
 include MOBILE.md
-recursive-include ios *.swift *.pbxproj
+recursive-include ios *.swift *.pbxproj *.json *.png
 recursive-include windows *.cs *.manifest *.py *.ps1
 recursive-include android *.xml *.java *.py
 include iwid_private.py iwid_sealed.py test_private.py

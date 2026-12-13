@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import subprocess
 import tarfile
@@ -71,6 +72,12 @@ def inspect_file(name: str, data: bytes, *, source: bool = False) -> None:
         or any(item.lower().startswith(".env") for item in p.parts)
     ):
         raise ValueError("unexpected file type or path")
+    if source and name == "ios/IWIDAuth/Assets.xcassets/AppIcon.appiconset/Icon.png":
+        if hashlib.sha256(data).hexdigest() != (
+            "6be8bc646c51a597506bc55eda704af10660eaef89e472866e1092311bdafca7"
+        ):
+            raise ValueError("unreviewed icon")
+        source = False
     if source and p.name not in {"LICENSE", ".gitignore"} and p.suffix.lower() not in FORMATS:
         raise ValueError("unreviewed source format")
     if source:
